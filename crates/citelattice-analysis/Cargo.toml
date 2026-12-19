@@ -9,7 +9,7 @@ publish = false
 citelattice-core = { path = "../citelattice-core", version = "0.1.0-alpha.1" }
 serde.workspace = true
 serde_json.workspace = true
-serde_json_canonicalizer = "=0.3.2"
+serde_json_canonicalizer = "=0.4.1"
 sha2 = "0.11"
 hex = "0.4"
 semver = "1"
