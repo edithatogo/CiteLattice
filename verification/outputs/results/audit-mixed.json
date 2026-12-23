@@ -51,7 +51,7 @@
     {
       "format": "parquet",
       "path": "table.parquet",
-      "sha256": "63699ad75749aa552481975afc7cd3cc100ad46f600eb3b005d5696091574bb1",
+      "sha256": "c3c702aecc40e461b4ba156bb0a450985bb95d9de4c7a8dbe779c1e44aac724b",
       "status": "passed"
     },
     {
@@ -79,7 +79,7 @@
     "defusedxml": "0.7.1",
     "et-xmlfile": "2.0.0",
     "openpyxl": "3.1.5",
-    "pyarrow": "19.0.1"
+    "pyarrow": "23.0.1"
   },
   "release_qualified": false,
   "source_sha256": "da2b6a1b47936b72a959401daf29302273a2cf7d6a58b0fb782718180158eaed",

@@ -84,8 +84,8 @@ XLSX encoding uses XlsxWriter, while reading uses openpyxl and ZIP/XML inspectio
 | --- | --- |
 | JSON | Strict standard-library JSON, duplicate-key rejection, exact scalar types, rows, rights, null states, metadata and source/projection fingerprints |
 | CSV | Standard-library CSV, all cells and row identities, explicit `NULL` representation, reversible formula-prefix convention; logical types/units are declared in the required disclosure sidecar |
-| Arrow IPC | PyArrow 19.0.1, exact Int32/UInt64/UTF-8 fields, nullability, field units, schema metadata, all rows and absence of custom batch metadata |
-| Parquet | PyArrow 19.0.1, physical/logical schema, all row groups, metadata, exact integers and nulls; no conversion through pandas or binary64 |
+| Arrow IPC | PyArrow 23.0.1, exact Int32/UInt64/UTF-8 fields, nullability, field units, schema metadata, all rows and absence of custom batch metadata |
+| Parquet | PyArrow 23.0.1, physical/logical schema, all row groups, metadata, exact integers and nulls; no conversion through pandas or binary64 |
 | XLSX | openpyxl 3.1.5, real cell types/values, explicit large-integer text, two visible sheets and disclosure metadata, plus complete supported package-part inspection |
 | HTML | Standard-library HTMLParser, strict offline table grammar, accessible table values and metadata, rejected scripts, hidden containers, comments and unknown attributes |
 | Typst source | Closed literal `#text` table grammar and metadata, exact values, rejected extra expressions; no Typst execution or PDF claim |

@@ -30,7 +30,7 @@ MAX_EXPANDED_BYTES = 16 * 1024 * 1024
 MAX_ROWS = 512
 MAX_U64 = 2**64 - 1
 MAX_BROWSER_INT = 2**53 - 1
-READER_PINS = {"pyarrow": "19.0.1", "openpyxl": "3.1.5",
+READER_PINS = {"pyarrow": "23.0.1", "openpyxl": "3.1.5",
                "et-xmlfile": "2.0.0", "defusedxml": "0.7.1"}
 COLUMNS = [
     {"name": "row_key", "type": "utf8", "nullable": False, "unit": "identifier"},
@@ -365,7 +365,7 @@ def _arrow(authority, data, parquet):
                 "expanded_byte_budget")
         require(set(reader.metadata.metadata or {}) == {b"e09", b"ARROW:schema"},
                 "parquet_hidden_metadata")
-        require(reader.metadata.created_by == "parquet-cpp-arrow version 19.0.1",
+        require(reader.metadata.created_by == "parquet-cpp-arrow version 23.0.1",
                 "parquet_writer_metadata")
         table = reader.read(use_threads=False)
     else:

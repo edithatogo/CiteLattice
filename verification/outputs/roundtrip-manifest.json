@@ -79,7 +79,7 @@
     "packages": [
       {
         "name": "pyarrow",
-        "version": "19.0.1",
+        "version": "23.0.1",
         "declared_license": "Apache Software License",
         "origin": [
           "Homepage, https://arrow.apache.org/",
@@ -151,11 +151,11 @@
     },
     {
       "path": "verification/outputs/audit.py",
-      "sha256": "7cb0f97e4cbb38a6da3bc8eb0683a0b7b25673a9c1c9147ce6309fa819d3aab3"
+      "sha256": "3f4f8cd317aa4f755e3a08b9a0266896484828199e7d81101672d7e4700970b5"
     },
     {
       "path": "verification/outputs/build_fixtures.py",
-      "sha256": "e8f252ac61eb75895850388433433ba4db85555f17547f05c2c0e67b82a5ea6c"
+      "sha256": "57d43b17cd08278fee30a3020df2f73da30d450385cb5942dee32333f1cf69bb"
     },
     {
       "path": "verification/outputs/requirements.txt",
@@ -175,7 +175,7 @@
     },
     {
       "path": "verification/outputs/fixtures/integers/manifest.json",
-      "sha256": "3b45a50cb72d42afc18934fa06bc6d752987877c4b898e3db82556f0aa2e43b1"
+      "sha256": "00d355d299d70842b0013b943a9123569dd7c926304db48f55a8c61955e77b47"
     },
     {
       "path": "verification/outputs/fixtures/integers/table.arrow",
@@ -195,7 +195,7 @@
     },
     {
       "path": "verification/outputs/fixtures/integers/table.parquet",
-      "sha256": "5d0ddef9c773002ff3fea60319213fd89cb972cb9adc467421aac43eece88dee"
+      "sha256": "f49eb6ad58b17a7e338f17cc9507ddfd2e299b7eb5fde2795a5f44d9bf81c44a"
     },
     {
       "path": "verification/outputs/fixtures/integers/table.typ",
@@ -219,7 +219,7 @@
     },
     {
       "path": "verification/outputs/fixtures/mixed/manifest.json",
-      "sha256": "2278cd655b23faa03de0a28f7f3ed372c99560946e7a32d67925fad142cb99bc"
+      "sha256": "7fc39fea636afc02c15e2c702d10548eecd3bbb809fdde1ae3611879bcf424ad"
     },
     {
       "path": "verification/outputs/fixtures/mixed/scene.json",
@@ -243,7 +243,7 @@
     },
     {
       "path": "verification/outputs/fixtures/mixed/table.parquet",
-      "sha256": "63699ad75749aa552481975afc7cd3cc100ad46f600eb3b005d5696091574bb1"
+      "sha256": "c3c702aecc40e461b4ba156bb0a450985bb95d9de4c7a8dbe779c1e44aac724b"
     },
     {
       "path": "verification/outputs/fixtures/mixed/table.typ",
