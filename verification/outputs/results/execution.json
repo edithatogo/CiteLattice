@@ -19,7 +19,7 @@
     "machine": "x86_64"
   },
   "tools": {
-    "pyarrow": "23.0.1",
+    "pyarrow": "19.0.1",
     "openpyxl": "3.1.5",
     "et-xmlfile": "2.0.0",
     "defusedxml": "0.7.1",
@@ -96,7 +96,7 @@
       ],
       "exit_code": 0,
       "log": "verification/outputs/results/audit-mixed.json",
-      "log_sha256": "fdddc037e684539c16342cfd42d043f42f9cde7f3746a19b52f10785e4eb3845",
+      "log_sha256": "0b200d267461aee5735dc995edb2ec17f23300fa3191e02a3959f847d60be68a",
       "artifacts": 11,
       "claim": "synthetic-fixture-auditor-only"
     },
@@ -111,7 +111,7 @@
       ],
       "exit_code": 0,
       "log": "verification/outputs/results/audit-integers.json",
-      "log_sha256": "bf9cd5ea5b668415b700f8c824c32e6c5958c99b536f37073053501c1cf5ffd1",
+      "log_sha256": "8f7dab480a044ca4de4bd4e0d34ca35b91e6853d6e59fd842761964deb4fb489",
       "artifacts": 8,
       "claim": "synthetic-fixture-auditor-only"
     },
