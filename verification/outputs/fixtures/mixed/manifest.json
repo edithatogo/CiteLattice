@@ -45,7 +45,7 @@
     {
       "path": "table.parquet",
       "format": "parquet",
-      "sha256": "63699ad75749aa552481975afc7cd3cc100ad46f600eb3b005d5696091574bb1"
+      "sha256": "c3c702aecc40e461b4ba156bb0a450985bb95d9de4c7a8dbe779c1e44aac724b"
     },
     {
       "path": "table.typ",

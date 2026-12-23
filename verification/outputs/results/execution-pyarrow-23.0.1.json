@@ -1,0 +1,63 @@
+{
+  "schema_version": "org.citelattice.e09.execution/1.0.0",
+  "date": "2026-12-23",
+  "scope": "pyarrow 19.0.1 -> 23.0.1 security upgrade of verification/outputs",
+  "supersedes_pr": 45,
+  "historical_receipt": "verification/outputs/results/execution.json",
+  "platform": {
+    "python": "3.12",
+    "implementation": "CPython",
+    "os": "Darwin",
+    "machine": "arm64"
+  },
+  "tools": {
+    "pyarrow": "23.0.1",
+    "openpyxl": "3.1.5",
+    "et-xmlfile": "2.0.0",
+    "defusedxml": "0.7.1",
+    "XlsxWriter": "3.2.9"
+  },
+  "tested_pin_manifest_sha256": "e5ff2d7b66f780d56c4e19118ba121e32fb1ca7f0ea0a53257223ebbd790ed38",
+  "checks": [
+    {
+      "id": "focused_e09",
+      "command": [
+        "uv",
+        "run",
+        "--python",
+        "3.12",
+        "--with-requirements",
+        "verification/outputs/requirements.txt",
+        "python",
+        "-m",
+        "unittest",
+        "tests/test_output_conservation.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "tests": 29,
+      "skipped": 0
+    },
+    {
+      "id": "audit_integers",
+      "log": "verification/outputs/results/audit-integers.json",
+      "log_sha256": "bf9cd5ea5b668415b700f8c824c32e6c5958c99b536f37073053501c1cf5ffd1",
+      "exit_code": 0
+    },
+    {
+      "id": "audit_mixed",
+      "log": "verification/outputs/results/audit-mixed.json",
+      "log_sha256": "fdddc037e684539c16342cfd42d043f42f9cde7f3746a19b52f10785e4eb3845",
+      "exit_code": 0
+    }
+  ],
+  "changed_fixture_files": [
+    "verification/outputs/fixtures/integers/table.parquet",
+    "verification/outputs/fixtures/integers/manifest.json",
+    "verification/outputs/fixtures/mixed/table.parquet",
+    "verification/outputs/fixtures/mixed/manifest.json"
+  ],
+  "note": "verification/comparators/harness.py retains its own separate 19.0.1 pin and was not changed.",
+  "claim": "synthetic-fixture-auditor-only",
+  "release_qualified": false
+}

@@ -24,7 +24,7 @@ def digest(data):
 
 
 def build(source_path, destination):
-    for name, pin in (("pyarrow", "19.0.1"), ("XlsxWriter", "3.2.9")):
+    for name, pin in (("pyarrow", "23.0.1"), ("XlsxWriter", "3.2.9")):
         if importlib.metadata.version(name) != pin:
             raise RuntimeError("fixture writer version mismatch")
     import pyarrow as pa
