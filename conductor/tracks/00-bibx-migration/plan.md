@@ -1,6 +1,9 @@
 # Track 00 implementation plan
 
 ## Foundation and baseline
+- [~] Restore read-only conflict checks on completion of `Contracts and Rust core`.
+      Verify the observer and native checks separately on the receiving branch.
+      The observer has no authority to approve a scientific change.
 - [x] Verify existing pinned upstream submodule and initial CiteLattice main.
 - [x] Compare all 147 design.2 outcome IDs to the current method inventory;
       preserve the exact historical catalogue separately.
