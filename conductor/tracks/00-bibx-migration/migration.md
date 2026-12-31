@@ -58,7 +58,8 @@ unchanged.
 | Historical source (`source-manifest.json`) | Receiving successor on `main` @ `80ff286` | Disposition |
 | --- | --- | --- |
 | `src/lib.rs` | 6-crate workspace (`citelattice-core`, `citelattice-ingest`, `citelattice-network`, `citelattice-analysis`, `citelattice-visualize`, `citelattice-export`) | `intentional_difference` — replaced umbrella crate with bounded `#![forbid(unsafe_code)]` crates |
-| `crates/bibx-core/src/contracts/{common,versioning}.rs` | `crates/citelattice-core/src/contracts/versioning.rs` | `implemented_successor` — versioned `Revision` and content-digest identities |
+| `crates/bibx-core/{Cargo.toml,src/lib.rs,src/contracts/mod.rs}` | `crates/citelattice-core/{Cargo.toml,src/lib.rs,src/contracts/{mod,source}.rs}` | `implemented_successor` — core workspace contract crate boundary and source/rights types |
+| `crates/bibx-core/src/contracts/{common,versioning}.rs` | `crates/citelattice-core/src/contracts/{source,versioning}.rs` | `implemented_successor` — versioned `Revision`, source/rights policy, and content-digest identities |
 | `crates/bibx-core/src/contracts/{academic,exchange,ingestion}.rs` | `crates/citelattice-ingest/src/{corpus,events,formats,checkpoint}.rs` | `implemented_successor` — Searchright JSONL, scholarly stream consumer, `DurableEventSpool` |
 | `crates/bibx-core/src/contracts/{analysis,metrics}.rs` | `crates/citelattice-analysis/src/{descriptive,indices,metrics,conceptual,emergence,cross_domain,forecast_decision,stream,types,validate}.rs` + `bin/citelattice.rs` | `implemented_successor` — deterministic citation/descriptive/network/forecast kernels and bounded JSONL CLI |
 | `crates/bibx-core/src/contracts/graph.rs` | `crates/citelattice-network/src/{lib,centrality,cooccurrence,exchange,main_path}.rs` | `implemented_successor` — bounded Petgraph co-citation, coupling, co-occurrence, centrality, and main-path analytics |
