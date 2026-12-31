@@ -4,6 +4,7 @@
 //! small source/metric crates. All output paths refer to a validated local scope.
 #![forbid(unsafe_code)]
 pub mod bundle;
+pub mod interop;
 
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};

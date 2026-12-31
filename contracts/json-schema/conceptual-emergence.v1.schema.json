@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/CiteLattice/contracts/json-schema/conceptual-emergence.v1.schema.json",
+  "title": "CiteLattice Conceptual & Emergence Summary v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["term_frequencies", "bigrams", "topics", "thematic_map", "evolution"],
+  "properties": {
+    "term_frequencies": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2 } },
+    "bigrams": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2 } },
+    "topics": { "type": "array", "items": { "type": "object", "required": ["topic_id", "top_terms", "document_count"] } },
+    "thematic_map": { "type": "array", "items": { "type": "object", "required": ["label", "terms", "centrality", "density", "quadrant"] } },
+    "evolution": { "type": "array", "items": { "type": "object", "required": ["from_period", "from_theme", "to_period", "to_theme", "inclusion_index", "shared_terms"] } }
+  }
+}

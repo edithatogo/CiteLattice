@@ -79,7 +79,7 @@
     "packages": [
       {
         "name": "pyarrow",
-        "version": "23.0.1",
+        "version": "26.0.1",
         "declared_license": "Apache Software License",
         "origin": [
           "Homepage, https://arrow.apache.org/",
@@ -151,15 +151,15 @@
     },
     {
       "path": "verification/outputs/audit.py",
-      "sha256": "3f4f8cd317aa4f755e3a08b9a0266896484828199e7d81101672d7e4700970b5"
+      "sha256": "8f37b8d9fb4780031e71ea71e36b760bb3572f1e2018e67b701cdefed0b5af5d"
     },
     {
       "path": "verification/outputs/build_fixtures.py",
-      "sha256": "57d43b17cd08278fee30a3020df2f73da30d450385cb5942dee32333f1cf69bb"
+      "sha256": "607a8e3bc6958e35b96d99905a0ebac36e8d4d69076e457cb6721a2060bc7df7"
     },
     {
       "path": "verification/outputs/requirements.txt",
-      "sha256": "dab6c39070db2aee416499675840670f1ec3bcebe2bf0ed0fde7b804d06f5d18"
+      "sha256": "eb26098a9401e61a63681e749bf1bf7a00cb8d95c983dfa9b39a53641801000c"
     },
     {
       "path": "verification/outputs/requirements-fixtures.txt",
@@ -175,7 +175,7 @@
     },
     {
       "path": "verification/outputs/fixtures/integers/manifest.json",
-      "sha256": "00d355d299d70842b0013b943a9123569dd7c926304db48f55a8c61955e77b47"
+      "sha256": "775d4575e5d0b0592b6ed14cdaf8aa1c71c3d1a0ad47c6ed217b48b42252c1ac"
     },
     {
       "path": "verification/outputs/fixtures/integers/table.arrow",
@@ -195,7 +195,7 @@
     },
     {
       "path": "verification/outputs/fixtures/integers/table.parquet",
-      "sha256": "f49eb6ad58b17a7e338f17cc9507ddfd2e299b7eb5fde2795a5f44d9bf81c44a"
+      "sha256": "332fd525818a3f9d4168c89f18a14d0e44898819b30b0716fc4e0dbe87fc55d2"
     },
     {
       "path": "verification/outputs/fixtures/integers/table.typ",
@@ -219,7 +219,7 @@
     },
     {
       "path": "verification/outputs/fixtures/mixed/manifest.json",
-      "sha256": "7fc39fea636afc02c15e2c702d10548eecd3bbb809fdde1ae3611879bcf424ad"
+      "sha256": "475415558b122fe7de9ec506db42fd15a55e18ccc2f081bb72ea0c7f5b88ecb1"
     },
     {
       "path": "verification/outputs/fixtures/mixed/scene.json",
@@ -243,7 +243,7 @@
     },
     {
       "path": "verification/outputs/fixtures/mixed/table.parquet",
-      "sha256": "c3c702aecc40e461b4ba156bb0a450985bb95d9de4c7a8dbe779c1e44aac724b"
+      "sha256": "d45290fecae7a5bef08ef656af0e48859897b2f091b6bcaae38d77b2b4666bf1"
     },
     {
       "path": "verification/outputs/fixtures/mixed/table.typ",

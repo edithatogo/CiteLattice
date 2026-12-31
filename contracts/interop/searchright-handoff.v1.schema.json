@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/CiteLattice/contracts/interop/searchright-handoff.v1.schema.json",
+  "title": "Searchright -> CiteLattice Neutral Handoff v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile_version", "records"],
+  "properties": {
+    "profile_version": { "const": "pybibx-neutral-json-v1" },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": ["string", "null"] },
+          "year": { "type": ["integer", "null"] },
+          "doi": { "type": ["string", "null"] },
+          "citations": { "type": ["integer", "null"], "minimum": 0 },
+          "authors": { "type": "array", "items": { "type": "string" } },
+          "keywords": { "type": "array", "items": { "type": "string" } },
+          "references": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

@@ -32,7 +32,19 @@ Do not infer method coverage, zero-copy behaviour, Searchright runtime compatibi
 
 ## Developer status
 
-Core Rust contracts live in `crates/citelattice-core`. Heavy backend dependency probes live in an **excluded** optional workspace `backend-probes`; no untested dependency is forced into the default build. Contract schemas/fixtures are exercised in CI. The `citelattice-analysis` source increment adds h/g/i10/totals, missing-count ranges, reproducible identity keys and bounded independent-request JSONL. See [scope and usage](docs/citation-summary.md). The citation, network, native JSONL ingestion, transactional Parquet/XLSX/Typst-source export, and annual Vega-Lite/SVG scene components have passed hosted Rust core and schema tests at [recorded exact commits](verification/ci-acceptance-2026-11-12.json). Durable Searchright event replay, full scientific method parity, independent output fidelity and publication-quality PDF rendering remain pending.
+Core Rust contracts live in `crates/citelattice-core`. Heavy backend dependency probes live in an **excluded** optional workspace `backend-probes`; no untested dependency is forced into the default build. Contract schemas/fixtures are exercised in CI.
+
+**Implemented native Rust workspace (all 6 crates, zero network, zero `unsafe`, `clippy::pedantic` clean):**
+- `citelattice-core`: contract types and versioning (`repository-standards` aligned).
+- `citelattice-ingest`: canonical CSL-JSON, Searchright `pybibx-neutral-json-v1` & JSONL, BibTeX, RIS, WoS tagged plain-text parsers with explicit `FieldLossReceipt`s, bounded event-stream consumer, and atomic `DurableEventSpool` checkpoints.
+- `citelattice-network`: direct citation, co-citation, bibliographic coupling, co-occurrence with 6 similarity normalisations, Brandes betweenness, closeness, `PageRank`, HITS, SALSA, Burt brokerage, greedy modularity communities, ego networks, exact SPC/SPLC/SPNP main paths, historiographs, and XML-escaped `GraphML`/GEXF/JSON export.
+- `citelattice-analysis`: descriptive profiling, full/fractional productivity, Bradford/Lotka/Zipf, missingness audit, `h`/`g`/`i10`/`e`/`m`/`j` citation indices, self-citation sensitivity, baseline-gated MNCS/top-10%, half-life, RPYS, offline tokenization/bigrams/TF-IDF/NMF topics/Callon thematic map/evolution, `CD` disruption, sleeping beauties, bursts, diversity/RCA, cross-domain research objects (currency-isolated funding, trials, patents, policy, datasets, software, OA, retractions, imported FCR/RCR), opt-in ethics-gated demographics, and Bass/EVPI/EVPPI/ENBS kernels.
+- `citelattice-visualize`: evidence-linked offline SVG + Vega-Lite v5 scenes (annual, RPYS, heatmap, Callon thematic map, network, Sankey, uncertainty bounds).
+- `citelattice-export`: transactional multi-table Parquet, loss-receipted CSV, multi-sheet XLSX, CSP-hardened offline HTML, compilable Typst source, `GraphML`/GEXF, W3C PROV, RO-Crate 1.3 bundles, typed Arrow/Parquet handoffs for **`Innovate`** (`innovate-handoff.v1.json`) and **`Voiage`** (`voiage-handoff.v1.json`), and the end-to-end **`citelattice-pipeline`** CLI.
+
+**Formal docs & contracts:** [pybibx workflow requirements](docs/requirements/pybibx-workflow-requirements.md), [6-crate architecture & ecosystem design](docs/design/pybibx-architecture.md), [scimapping consolidation crosswalk](docs/scimapping-and-pybibx-consolidation.md), and 9 Draft 2020-12 JSON Schemas under `contracts/`.
+
+**Still externally gated:** live Searchright producer bytes (`E06`), R `bibliometrix` lock (`E05`), held-out empirical studies (`E10–E12`, `R01–R04`), and remote LLM Q&A/summarisation (explicitly excluded from core per `CL-009`).
 
 The earlier `bibx` design.2 archive contains a more extensive initial API sketch and coverage inventory. Migration is tracked in Conductor: do not discard useful definitions or claim all files have been imported.
 
