@@ -11,7 +11,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
-TRACK = ROOT / "conductor/tracks/00-bibx-migration"
+TRACK = ROOT / "conductor/archive/00-bibx-migration"
 
 def git_blob_id(raw):
     return hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()

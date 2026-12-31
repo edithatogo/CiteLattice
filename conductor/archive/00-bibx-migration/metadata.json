@@ -1,0 +1,38 @@
+{
+  "id": "00",
+  "name": "bibx design.2 migration",
+  "type": "chore",
+  "status": "completed",
+  "observed_base": "c1654c5c0453e03fde38aabdfbf8fedc2e4a5a84",
+  "upstream_conductor": "6e8f9a860bcdd6a2c423473c12e745200688c633",
+  "baseline_catalogue": "exact_git_blob",
+  "archive": "recovered_crc_verified",
+  "native_parity": "verified_with_documented_intentional_differences",
+  "created_at": "2026-11-27",
+  "updated_at": "2026-12-31",
+  "historical_contract_pairs": 7,
+  "source_paths": 147,
+  "historical_python_tests_passed": 22,
+  "history": "no_recoverable_root_commit_history",
+  "setup_evidence": {
+    "head": "35ef3876434adf9954e5b1f367d76ff227a29156",
+    "run": 45915076179,
+    "job": 140232230823,
+    "result": "success",
+    "claim": "pinned repository setup checklist; not agent-host activation"
+  },
+  "completion_evidence": {
+    "verified_main_head": "80ff2867fda4848cbcaa5ffc571d0c9ef93fa77e",
+    "contracts_run": 52890505902,
+    "rust_core_job": 163741087191,
+    "schemas_job": 163741087475,
+    "conflict_observer_run": 52890774558,
+    "conflict_observer_job": 163741952351,
+    "conflict_observer_push_run": 52890506460,
+    "result": "success",
+    "local_rust_tests_passed": 75,
+    "local_python_tests_passed": 87,
+    "local_python_tests_skipped": 0,
+    "claim": "source/API crosswalk reconciled with documented intentional differences and verified native workspace and read-only conflict observer; does not promote scientific certification or beyond-frontier claims"
+  }
+}

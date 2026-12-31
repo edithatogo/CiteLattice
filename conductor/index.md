@@ -16,7 +16,7 @@
 
 - [Tracks Registry](./tracks.md)
 - [Tracks Directory](./tracks/)
-- [Track 00 migration](./tracks/00-bibx-migration/index.md)
+- [Track 00 migration (archived)](./archive/00-bibx-migration/index.md)
 
 
 **Canonical design and planning state; runtime implementation is separate.**
