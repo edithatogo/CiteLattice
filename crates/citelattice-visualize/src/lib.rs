@@ -1,6 +1,7 @@
 //! Evidence-linked, precise and bounded annual publication visualisations.
 //! Scientific scene identity and static rendering are independently versioned.
 #![forbid(unsafe_code)]
+pub mod scenes;
 
 use std::fmt::Write as _;
 

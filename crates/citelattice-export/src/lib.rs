@@ -3,6 +3,7 @@
 //! This crate is opt-in by direct dependency and deliberately separate from the
 //! small source/metric crates. All output paths refer to a validated local scope.
 #![forbid(unsafe_code)]
+pub mod bundle;
 
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
