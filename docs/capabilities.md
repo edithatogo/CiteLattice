@@ -9,3 +9,5 @@ Low-hanging priority: descriptive annual/venue/author profile; local/global cita
 Every outcome requires a named scientific definition, source reference, suitable input fields, explicit population and citation universe, fractional/full counting, missingness and edge-case policy, independent known-answer fixtures, method version, numerical tolerance, and a clear implementation/evidence state.
 
 No threshold-based sleeping beauty category without specified criterion; no FCR/RCR clone computed from an unrepresentative corpus.
+
+See [scimapping and full pybibx consolidation](scimapping-and-pybibx-consolidation.md) for the ownership crosswalk assigning archived `scimapping` (`sciprocessor`) capabilities and the 210-method `pybibx` workflow across `Searchright` and `CiteLattice` (all unimplemented entries remain `planned` / `inventoried_not_implemented`).

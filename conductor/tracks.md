@@ -29,6 +29,8 @@ Only materialized executable tracks are listed here; the full 00–12 roadmap be
 
 Each planned track should have one small implementation PR at a time. Avoid automatic phase/subissue multiplication. Do not claim the previous scaffold has been migrated until it is actually present and compiling.
 
+See [scimapping and full pybibx consolidation](../docs/scimapping-and-pybibx-consolidation.md) for the consolidated roadmap mapping archived `edithatogo/scimapping` (`sciprocessor`) capabilities and the full `pybibx` workflow across existing tracks 01–07, 11, and 12 (no track statuses changed).
+
 ### Verified source increments (not scientific-method certification)
 
 Track 12 coordinates the [citation analysis plan](tracks/12-scientific-evaluation/plan.md),
