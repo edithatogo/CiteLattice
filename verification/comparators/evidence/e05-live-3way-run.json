@@ -1,0 +1,49 @@
+{
+  "schema_version": "org.citelattice.e05-live-3way/1.0.0",
+  "case_count": 280,
+  "harness_runtime": {
+    "implementation": "CPython",
+    "python": "3.12.16",
+    "platform": "macOS-27.2.1-arm64-arm-64bit"
+  },
+  "external_executions": {
+    "pybibx": {
+      "backend": "pybibx",
+      "execution_surface": "unchanged-ast-methods; no package-import or parser qualification",
+      "protocol": "org.citelattice.e05-worker/1.0.0",
+      "runtime": {
+        "implementation": "CPython",
+        "python": "3.12.16"
+      },
+      "source_sha256": "5d7cbb703884ae5d073eb7d6403c00a1ecb00ad041e318c1be4e29636b5d3426",
+      "status": "executed"
+    },
+    "bibliometrix": {
+      "protocol": "org.citelattice.e05-worker/1.0.0",
+      "status": "executed",
+      "backend": "bibliometrix",
+      "source_sha256": "6be011dfd786f40a4be1fb17d2f1ab26ea15227477203e15f29d5597ffafbca6",
+      "runtime": {
+        "R": "4.3.0",
+        "dplyr": "1.1.2",
+        "jsonlite": "2.0.0"
+      },
+      "execution_surface": "Hindex source-group; no installed-package/importer qualification"
+    }
+  },
+  "external_summary": {
+    "matched": 1337,
+    "unsupported_empty_population": 6,
+    "unsupported_integer_range": 12,
+    "unsupported_method": 840,
+    "unsupported_missing_counts": 45
+  },
+  "citelattice_native": {
+    "binary": "target/release/citelattice",
+    "baseline_commit": "799586881740f4d0e9cdb97dc5c4687652d19351",
+    "comparisons": 1120,
+    "matched": 1120,
+    "mismatches": 0,
+    "status": "matched_all"
+  }
+}

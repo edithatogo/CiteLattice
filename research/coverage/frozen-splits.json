@@ -1,0 +1,12 @@
+{
+  "population_size_per_arm": 20,
+  "arm_a_uniform_range": [
+    0,
+    25
+  ],
+  "arm_b_uniform_range": [
+    0,
+    20
+  ],
+  "paired_trials": 200
+}

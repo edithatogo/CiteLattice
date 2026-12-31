@@ -1,0 +1,8 @@
+{
+  "schema_version": "org.citelattice.e07-entities-manifest/1.0.0",
+  "task": "E07",
+  "benchmark_scope": "open_synthetic_error_propagation_slice",
+  "s2and_external_dataset": "pending_external_download_and_license_review",
+  "records": 12,
+  "results_parquet": "verification/entities/results.parquet"
+}

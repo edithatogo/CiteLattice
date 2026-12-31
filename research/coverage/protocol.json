@@ -1,0 +1,19 @@
+{
+  "schema_version": "org.citelattice.r01-coverage-protocol/1.0.0",
+  "task": "R01",
+  "seed": 20261231,
+  "mechanisms": [
+    "MCAR",
+    "MAR",
+    "MNAR"
+  ],
+  "missing_fractions": [
+    0.05,
+    0.15,
+    0.3,
+    0.5
+  ],
+  "trials_per_cell": 200,
+  "primary_endpoint": "false_directional_rank_reversal_rate",
+  "claimed_beyond_frontier": false
+}

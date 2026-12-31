@@ -1,0 +1,9 @@
+{"records": 100, "trial": 1, "mode": "cold", "input_bytes": 26750, "output_bytes": 42927, "wall_ms": 456.52, "peak_rss_bytes": 11337728}
+{"records": 100, "trial": 2, "mode": "warm", "input_bytes": 26750, "output_bytes": 42927, "wall_ms": 18.02, "peak_rss_bytes": 11386880}
+{"records": 100, "trial": 3, "mode": "warm", "input_bytes": 26750, "output_bytes": 42927, "wall_ms": 18.25, "peak_rss_bytes": 11304960}
+{"records": 1000, "trial": 1, "mode": "cold", "input_bytes": 268500, "output_bytes": 43020, "wall_ms": 35.61, "peak_rss_bytes": 16334848}
+{"records": 1000, "trial": 2, "mode": "warm", "input_bytes": 268500, "output_bytes": 43020, "wall_ms": 34.32, "peak_rss_bytes": 16334848}
+{"records": 1000, "trial": 3, "mode": "warm", "input_bytes": 268500, "output_bytes": 43020, "wall_ms": 34.89, "peak_rss_bytes": 16334848}
+{"records": 5000, "trial": 1, "mode": "cold", "input_bytes": 1346948, "output_bytes": 43107, "wall_ms": 112.0, "peak_rss_bytes": 38420480}
+{"records": 5000, "trial": 2, "mode": "warm", "input_bytes": 1346948, "output_bytes": 43107, "wall_ms": 110.07, "peak_rss_bytes": 38404096}
+{"records": 5000, "trial": 3, "mode": "warm", "input_bytes": 1346948, "output_bytes": 43107, "wall_ms": 110.64, "peak_rss_bytes": 37814272}

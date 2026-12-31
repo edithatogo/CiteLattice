@@ -1,0 +1,18 @@
+{
+  "schema_version": "org.citelattice.r04-protocol/1.0.0",
+  "task": "R04",
+  "train_cutoff_year": 2023,
+  "test_years": [
+    2024,
+    2025,
+    2026
+  ],
+  "bitemporal_rule": "first_observed_year <= train_cutoff_year",
+  "held_out_family": "tech:family-b",
+  "innovate_commit": "3bea229a40e29f9aef86f18c834db9d4905daff1",
+  "voiage_commit": "cbe2af5bf092d0a2e03dba7b49dcdce0bb7d3c58",
+  "innovate_version": "0.7.0a1",
+  "voiage_version": "3.1.0",
+  "empirical_claim": "synthetic_protocol_execution_only_no_real_adoption_data",
+  "claimed_beyond_frontier": false
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "org.citelattice.r03-ground-truth/1.0.0",
+  "injected_perturbations": [
+    "denominator_shift",
+    "label_reorder",
+    "restricted_record"
+  ],
+  "minimum_useful_effect_note": "Frozen for future ethics-approved human interpretation study."
+}

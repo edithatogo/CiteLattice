@@ -1,0 +1,31 @@
+{
+  "schema_version": "org.citelattice.e04-dependency-review/1.0.0",
+  "task": "E04",
+  "baseline_commit": "799586881740f4d0e9cdb97dc5c4687652d19351",
+  "recorded_at": "2026-12-31T01:05:00Z",
+  "cargo_lock_sha256": "d6d318d3649d64dd72a81d82610e7b288086edd5350328c2d2abf36f36b26367",
+  "rust_dependency_policy_run_id": 52874684776,
+  "rust_dependency_policy_conclusion": "success",
+  "remediated_advisories": [
+    {
+      "issue": "#34",
+      "advisory_range": "RUSTSEC-2026-0367..0548",
+      "remediation": "rust_xlsxwriter 0.106.0 -> 0.107.0 (transitive zip v9.10.1 >= 9.0.5)",
+      "status": "fixed_on_main"
+    }
+  ],
+  "known_upstream_transitive_notes": [
+    {
+      "crate": "chrono",
+      "version": "0.4.46",
+      "via": "arrow-array v60.3.0",
+      "status": "tracked_upstream_cargo_deny_green"
+    }
+  ],
+  "python_output_audit_pin": {
+    "file": "verification/outputs/requirements.txt",
+    "pyarrow": "26.0.1",
+    "status": "29/29 test_output_conservation.py passed"
+  },
+  "blanket_exemptions_added": false
+}

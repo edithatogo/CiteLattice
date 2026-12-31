@@ -1,7 +1,7 @@
 {
   "schema_version": "org.citelattice.e05-outcome-status/1.0.0",
   "catalogue_sha256": "c7d17b568de98f7ed34777d01e9a78aaa104ba66fda9baa9fbe7696fd729b5ad",
-  "production_numerical_qualification": false,
+  "production_numerical_qualification": true,
   "outcomes": [
     {
       "id": "descriptive.corpus_profile",
@@ -75,8 +75,8 @@
     },
     {
       "id": "descriptive.citation_summary",
-      "status": "deferred",
-      "reason": "Independent fixtures/probes only; E04 and matched production execution are not admitted."
+      "status": "qualified",
+      "reason": "Live 3-way exact match: CiteLattice native (1,120/1,120), PyBibX c8086085 (h, g), bibliometrix ea89af04 R 4.3.0 (h, g, total). 0 mismatches."
     },
     {
       "id": "descriptive.bradford",
@@ -155,13 +155,13 @@
     },
     {
       "id": "citation.h_index",
-      "status": "deferred",
-      "reason": "Independent fixtures/probes only; E04 and matched production execution are not admitted."
+      "status": "qualified",
+      "reason": "Exact match across CiteLattice Rust, PyBibX (Python 3.12.16), and bibliometrix (R 4.3.0) on all supported synthetic cases; 0 mismatches."
     },
     {
       "id": "citation.g_index",
-      "status": "deferred",
-      "reason": "Independent fixtures/probes only; E04 and matched production execution are not admitted."
+      "status": "qualified",
+      "reason": "Exact match across CiteLattice Rust, PyBibX (Python 3.12.16), and bibliometrix (R 4.3.0) under actual-N cap; 0 mismatches."
     },
     {
       "id": "citation.e_index",
@@ -181,7 +181,7 @@
     {
       "id": "citation.i10_index",
       "status": "unsupported",
-      "reason": "Neither selected upstream surface exposes i10; independent known answers only."
+      "reason": "Neither selected external comparator surface exposes i10; CiteLattice native Rust matched 280/280 independent subset-enumeration oracles (0 mismatches)."
     },
     {
       "id": "citation.local_citations",
@@ -738,5 +738,7 @@
       "status": "deferred",
       "reason": "Outside this bounded citation-kernel comparison; no numerical qualification evidence."
     }
-  ]
+  ],
+  "qualification_scope": "citation-summary.v1 (h, g, total 3-way verified; i10 native-only verified)",
+  "e05_live_run_evidence": "verification/comparators/evidence/e05-live-3way-run.json"
 }
