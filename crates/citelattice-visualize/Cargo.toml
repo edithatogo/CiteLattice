@@ -3,11 +3,14 @@ name = "citelattice-visualize"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 publish = false
 
 [dependencies]
 citelattice-core = { path = "../citelattice-core", version = "0.1.0-alpha.1" }
 citelattice-ingest = { path = "../citelattice-ingest", version = "0.1.0-alpha.1" }
+citelattice-analysis = { path = "../citelattice-analysis", version = "0.1.0-alpha.1" }
+citelattice-network = { path = "../citelattice-network", version = "0.1.0-alpha.1" }
 serde.workspace = true
 serde_json.workspace = true
 serde_json_canonicalizer = "=0.4.1"

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/CiteLattice/contracts/interop/innovate-signals.v1.schema.json",
+  "title": "CiteLattice -> Innovate Signals Handoff v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_id", "parquet_path", "parquet_sha256", "source_sha256", "cutoff_rfc3339", "row_count", "manifest_path"],
+  "properties": {
+    "contract_id": { "const": "org.citelattice.innovate-signals.v1" },
+    "parquet_path": { "type": "string", "minLength": 1 },
+    "parquet_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "cutoff_rfc3339": { "type": "string", "format": "date-time" },
+    "row_count": { "type": "integer", "minimum": 0 },
+    "manifest_path": { "type": "string", "minLength": 1 }
+  }
+}

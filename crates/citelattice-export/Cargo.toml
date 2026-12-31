@@ -3,20 +3,30 @@ name = "citelattice-export"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 publish = false
 
 [dependencies]
+citelattice-core = { path = "../citelattice-core", version = "0.1.0-alpha.1" }
 citelattice-ingest = { path = "../citelattice-ingest", version = "0.1.0-alpha.1" }
+citelattice-analysis = { path = "../citelattice-analysis", version = "0.1.0-alpha.1" }
+citelattice-network = { path = "../citelattice-network", version = "0.1.0-alpha.1" }
+citelattice-visualize = { path = "../citelattice-visualize", version = "0.1.0-alpha.1" }
 serde.workspace = true
 serde_json.workspace = true
 arrow-array = "60.1.0"
 arrow-schema = "60.1.0"
 parquet = { version = "60.2.0", features = ["arrow"] }
-rust_xlsxwriter = "0.106"
+rust_xlsxwriter = "0.107"
 sha2 = "0.11"
 hex = "0.4"
 thiserror = "2"
 tempfile = "3"
+clap = { version = "4.5", default-features = false, features = ["derive", "std", "help", "usage", "error-context"] }
+
+[[bin]]
+name = "citelattice-pipeline"
+path = "src/bin/citelattice-pipeline.rs"
 
 [dev-dependencies]
 tempfile = "3"

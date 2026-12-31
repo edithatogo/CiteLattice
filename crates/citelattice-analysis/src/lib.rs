@@ -5,7 +5,13 @@
 //! Searchright event protocol. Native verification is required before release.
 #![forbid(unsafe_code)]
 
+pub mod conceptual;
+pub mod cross_domain;
+pub mod descriptive;
+pub mod emergence;
+pub mod forecast_decision;
 mod identity;
+pub mod indices;
 mod metrics;
 mod stream;
 mod types;

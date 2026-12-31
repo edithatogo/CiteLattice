@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/CiteLattice/contracts/json-schema/descriptive-profile.v1.schema.json",
+  "title": "CiteLattice Descriptive Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_count", "dated_records", "annual", "authors", "sources", "bradford", "lotka", "missingness"],
+  "properties": {
+    "record_count": { "type": "integer", "minimum": 0 },
+    "dated_records": { "type": "integer", "minimum": 0 },
+    "year_span": { "type": ["array", "null"], "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+    "cagr_pct": { "type": ["number", "null"] },
+    "annual": { "type": "array", "items": { "type": "object", "required": ["year", "publications"], "additionalProperties": false, "properties": { "year": { "type": "integer" }, "publications": { "type": "integer", "minimum": 0 }, "yoy_growth_pct": { "type": ["number", "null"] } } } },
+    "document_types": { "type": "array", "items": { "type": "object" } },
+    "languages": { "type": "array", "items": { "type": "object" } },
+    "single_authored_share": { "type": "number", "minimum": 0, "maximum": 1 },
+    "collaboration_index": { "type": "number", "minimum": 0 },
+    "international_collaboration_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+    "authors": { "type": "array", "items": { "type": "object" } },
+    "sources": { "type": "array", "items": { "type": "object" } },
+    "institutions": { "type": "array", "items": { "type": "object" } },
+    "countries": { "type": "array", "items": { "type": "object" } },
+    "bradford": { "type": "object", "required": ["zone_source_counts", "zone_article_counts"] },
+    "lotka": { "type": "object", "required": ["distribution", "exponent"] },
+    "zipf_exponent": { "type": ["number", "null"] },
+    "missingness": { "type": "object", "required": ["total_records", "fields"] }
+  }
+}
