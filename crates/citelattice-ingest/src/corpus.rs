@@ -1,0 +1,521 @@
+//! Unified, provenance-preserving bibliographic corpus records and JSON parsers.
+//!
+//! Supports canonical CSL-JSON, Searchright's `pybibx-neutral-json-v1` export,
+//! and Searchright `BibliographicRecord` JSONL without imputing missing fields.
+#![forbid(unsafe_code)]
+
+use std::collections::BTreeSet;
+use std::io::BufRead;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use sha2::{Digest as _, Sha256};
+
+use crate::SOURCE_SCHEMA;
+
+/// Default maximum input size in bytes for single-document corpus parsing (64 MiB).
+pub const DEFAULT_MAX_CORPUS_BYTES: usize = 67_108_864;
+/// Default maximum number of records admitted into a single corpus.
+pub const DEFAULT_MAX_CORPUS_RECORDS: usize = 100_000;
+
+/// Resource bounds for corpus and format parsers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CorpusLimits {
+    /// Maximum total input bytes accepted.
+    pub max_bytes: usize,
+    /// Maximum number of records accepted.
+    pub max_records: usize,
+}
+
+impl Default for CorpusLimits {
+    fn default() -> Self {
+        Self {
+            max_bytes: DEFAULT_MAX_CORPUS_BYTES,
+            max_records: DEFAULT_MAX_CORPUS_RECORDS,
+        }
+    }
+}
+
+/// Redacted errors that never echo titles, abstracts or private metadata.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum CorpusError {
+    /// Input exceeded the configured byte budget.
+    #[error("corpus input exceeds byte limit")]
+    TooLarge,
+    /// Input exceeded the configured record budget.
+    #[error("corpus input exceeds record limit")]
+    TooManyRecords,
+    /// Syntactically invalid input format.
+    #[error("malformed corpus input at record {0}")]
+    Malformed(usize),
+    /// Missing or invalid required identifier.
+    #[error("missing or invalid record identifier at record {0}")]
+    InvalidIdentifier(usize),
+    /// Duplicate canonical record identifier within a corpus.
+    #[error("duplicate record identifier at record {0}")]
+    DuplicateId(usize),
+    /// Unsupported upstream schema version.
+    #[error("unsupported corpus schema version")]
+    UnsupportedSchema,
+    /// I/O read failure.
+    #[error("corpus input read failed")]
+    Io,
+}
+
+/// Structured funding assertion associated with a scholarly record.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FundingEntry {
+    /// Raw or normalised funder name.
+    pub funder: String,
+    /// Optional grant or award identifier.
+    pub grant_id: Option<String>,
+    /// Optional numeric award amount; never mixed across currencies.
+    pub amount: Option<f64>,
+    /// Optional ISO-4217 currency code accompanying `amount`.
+    pub currency: Option<String>,
+}
+
+/// Explicit record of fields dropped, truncated, or lossy-mapped during ingest.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FieldLossReceipt {
+    /// Source format identifier.
+    pub format: String,
+    /// Field name affected.
+    pub field: String,
+    /// Number of records affected.
+    pub affected_records: u64,
+    /// Human-readable disposition explaining the loss or normalization.
+    pub reason: String,
+}
+
+/// Unified analytical record projected from a canonical or legacy source.
+///
+/// Missing fields stay `None` or empty; values are never silently imputed.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct CorpusRecord {
+    /// Stable local or canonical record identifier.
+    pub id: String,
+    /// Publication title, if present.
+    pub title: Option<String>,
+    /// Publication year, if known.
+    pub publication_year: Option<i32>,
+    /// Document type (e.g. `article`, `review`, `preprint`).
+    pub document_type: Option<String>,
+    /// Language code or label.
+    pub language: Option<String>,
+    /// Publication venue / journal / container title.
+    pub journal: Option<String>,
+    /// Normalised DOI without `https://doi.org/` prefix.
+    pub doi: Option<String>,
+    /// Ordered author names as reported by the source.
+    pub authors: Vec<String>,
+    /// Affiliation strings as reported by the source.
+    pub affiliations: Vec<String>,
+    /// Distinct country labels reported or extracted from affiliations.
+    pub countries: Vec<String>,
+    /// Author-supplied keywords.
+    pub keywords: Vec<String>,
+    /// Indexer-supplied keywords (e.g. Keywords Plus, `MeSH`).
+    pub keyword_plus: Vec<String>,
+    /// Cited reference identifiers (DOI-first, then source-specific IDs).
+    pub references: Vec<String>,
+    /// Observed citation count within the declared universe.
+    pub citation_count: Option<u64>,
+    /// Observed self-citation count when separately reported.
+    pub self_citations: Option<u64>,
+    /// Open-access status label (e.g. `gold`, `green`, `closed`).
+    pub open_access: Option<String>,
+    /// Optional subject/field category for baseline normalisation.
+    pub field: Option<String>,
+    /// Structured funding assertions.
+    pub funding: Vec<FundingEntry>,
+    /// Linked clinical trial identifiers.
+    pub trial_ids: Vec<String>,
+    /// Linked patent identifiers.
+    pub patent_ids: Vec<String>,
+    /// Linked dataset identifiers.
+    pub dataset_ids: Vec<String>,
+    /// Linked software identifiers.
+    pub software_ids: Vec<String>,
+    /// Linked policy-document identifiers.
+    pub policy_ids: Vec<String>,
+    /// Whether the source flags the work as retracted.
+    pub retracted: bool,
+    /// Optional imported FCR value (never fabricated locally).
+    pub imported_fcr: Option<f64>,
+    /// Optional imported RCR value (never fabricated locally).
+    pub imported_rcr: Option<f64>,
+    /// Optional abstract text; excluded from redacted error surfaces.
+    pub abstract_text: Option<String>,
+}
+
+/// Complete ingested corpus with exact input digest and loss receipts.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct IngestedCorpus {
+    /// Declared input format identifier.
+    pub format: String,
+    /// Lowercase SHA-256 of the exact input bytes.
+    pub input_sha256: String,
+    /// Parsed records in deterministic order.
+    pub records: Vec<CorpusRecord>,
+    /// Explicit receipts for any lossy mappings or unmapped source fields.
+    pub loss_receipts: Vec<FieldLossReceipt>,
+}
+
+pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
+    hex::encode(Sha256::digest(bytes))
+}
+
+pub(crate) fn clean_doi(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let lowered = trimmed.to_ascii_lowercase();
+    let stripped = lowered
+        .strip_prefix("https://doi.org/")
+        .or_else(|| lowered.strip_prefix("http://doi.org/"))
+        .or_else(|| lowered.strip_prefix("https://dx.doi.org/"))
+        .or_else(|| lowered.strip_prefix("http://dx.doi.org/"))
+        .or_else(|| lowered.strip_prefix("doi:"))
+        .unwrap_or(&lowered)
+        .trim();
+    (!stripped.is_empty()).then(|| stripped.to_owned())
+}
+
+pub(crate) fn nonblank(value: &str) -> Option<String> {
+    let trimmed = value.trim();
+    (!trimmed.is_empty()).then(|| trimmed.to_owned())
+}
+
+fn check_unique_and_limit(
+    seen: &mut BTreeSet<String>,
+    id: &str,
+    index: usize,
+    max_records: usize,
+) -> Result<(), CorpusError> {
+    if id.trim().is_empty() || id.chars().any(char::is_control) {
+        return Err(CorpusError::InvalidIdentifier(index));
+    }
+    if seen.len() >= max_records {
+        return Err(CorpusError::TooManyRecords);
+    }
+    if !seen.insert(id.to_owned()) {
+        return Err(CorpusError::DuplicateId(index));
+    }
+    Ok(())
+}
+
+fn extract_csl_authors(value: Option<&Value>) -> Vec<String> {
+    let Some(items) = value.and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for item in items {
+        if let Some(literal) = item
+            .get("literal")
+            .and_then(Value::as_str)
+            .and_then(nonblank)
+        {
+            out.push(literal);
+            continue;
+        }
+        let family = item
+            .get("family")
+            .and_then(Value::as_str)
+            .and_then(nonblank);
+        let given = item.get("given").and_then(Value::as_str).and_then(nonblank);
+        match (family, given) {
+            (Some(f), Some(g)) => out.push(format!("{f}, {g}")),
+            (Some(f), None) => out.push(f),
+            (None, Some(g)) => out.push(g),
+            (None, None) => {}
+        }
+    }
+    out
+}
+
+fn extract_csl_year(item: &Value) -> Option<i32> {
+    item.get("issued")
+        .and_then(|v| v.get("date-parts"))
+        .and_then(Value::as_array)
+        .and_then(|outer| outer.first())
+        .and_then(Value::as_array)
+        .and_then(|inner| inner.first())
+        .and_then(Value::as_i64)
+        .and_then(|y| i32::try_from(y).ok())
+}
+
+fn str_list(value: Option<&Value>) -> Vec<String> {
+    match value {
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(Value::as_str)
+            .filter_map(nonblank)
+            .collect(),
+        Some(Value::String(s)) => s.split([';', ',']).filter_map(nonblank).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Parse a canonical CSL-JSON array into a unified [`IngestedCorpus`].
+///
+/// # Errors
+/// Rejects oversized inputs, malformed JSON, missing/duplicate `id` values,
+/// and non-array top-level documents.
+pub fn parse_csl_json(bytes: &[u8], limits: CorpusLimits) -> Result<IngestedCorpus, CorpusError> {
+    if bytes.len() > limits.max_bytes {
+        return Err(CorpusError::TooLarge);
+    }
+    let root: Value = serde_json::from_slice(bytes).map_err(|_| CorpusError::Malformed(0))?;
+    let items = root.as_array().ok_or(CorpusError::Malformed(0))?;
+    if items.len() > limits.max_records {
+        return Err(CorpusError::TooManyRecords);
+    }
+    let mut seen = BTreeSet::new();
+    let mut records = Vec::with_capacity(items.len());
+    let mut unmapped_count = 0_u64;
+    for (idx, item) in items.iter().enumerate() {
+        let obj = item.as_object().ok_or(CorpusError::Malformed(idx + 1))?;
+        let id = obj
+            .get("id")
+            .and_then(Value::as_str)
+            .and_then(nonblank)
+            .ok_or(CorpusError::InvalidIdentifier(idx + 1))?;
+        check_unique_and_limit(&mut seen, &id, idx + 1, limits.max_records)?;
+        if obj.keys().any(|k| {
+            !matches!(
+                k.as_str(),
+                "id" | "title"
+                    | "type"
+                    | "language"
+                    | "container-title"
+                    | "DOI"
+                    | "author"
+                    | "issued"
+                    | "abstract"
+                    | "keyword"
+                    | "keywords"
+                    | "references"
+                    | "cited-by-count"
+                    | "note"
+            )
+        }) {
+            unmapped_count += 1;
+        }
+        let doi = obj.get("DOI").and_then(Value::as_str).and_then(clean_doi);
+        let keywords = match obj.get("keyword").or_else(|| obj.get("keywords")) {
+            Some(v) => str_list(Some(v)),
+            None => Vec::new(),
+        };
+        let citations = obj.get("cited-by-count").and_then(Value::as_u64);
+        records.push(CorpusRecord {
+            id,
+            title: obj.get("title").and_then(Value::as_str).and_then(nonblank),
+            publication_year: extract_csl_year(item),
+            document_type: obj.get("type").and_then(Value::as_str).and_then(nonblank),
+            language: obj
+                .get("language")
+                .and_then(Value::as_str)
+                .and_then(nonblank),
+            journal: obj
+                .get("container-title")
+                .and_then(Value::as_str)
+                .and_then(nonblank),
+            doi,
+            authors: extract_csl_authors(obj.get("author")),
+            keywords,
+            references: str_list(obj.get("references")),
+            citation_count: citations,
+            abstract_text: obj
+                .get("abstract")
+                .and_then(Value::as_str)
+                .and_then(nonblank),
+            ..CorpusRecord::default()
+        });
+    }
+    let mut loss_receipts = Vec::new();
+    if unmapped_count > 0 {
+        loss_receipts.push(FieldLossReceipt {
+            format: "csl_json".to_owned(),
+            field: "*".to_owned(),
+            affected_records: unmapped_count,
+            reason: "extra CSL-JSON fields retained only in original canonical source".to_owned(),
+        });
+    }
+    Ok(IngestedCorpus {
+        format: "csl_json".to_owned(),
+        input_sha256: sha256_hex(bytes),
+        records,
+        loss_receipts,
+    })
+}
+
+/// Parse a Searchright `pybibx-neutral-json-v1` consumer export artifact.
+///
+/// # Errors
+/// Rejects oversized inputs, malformed JSON, unsupported profile versions,
+/// missing/duplicate record identifiers, and exhausted record limits.
+pub fn parse_searchright_pybibx_json(
+    bytes: &[u8],
+    limits: CorpusLimits,
+) -> Result<IngestedCorpus, CorpusError> {
+    if bytes.len() > limits.max_bytes {
+        return Err(CorpusError::TooLarge);
+    }
+    let root: Value = serde_json::from_slice(bytes).map_err(|_| CorpusError::Malformed(0))?;
+    let obj = root.as_object().ok_or(CorpusError::Malformed(0))?;
+    if let Some(version) = obj.get("profile_version").and_then(Value::as_str)
+        && version != "pybibx-neutral-json-v1"
+    {
+        return Err(CorpusError::UnsupportedSchema);
+    }
+    let items = obj
+        .get("records")
+        .or_else(|| obj.get("items"))
+        .and_then(Value::as_array)
+        .ok_or(CorpusError::Malformed(0))?;
+    if items.len() > limits.max_records {
+        return Err(CorpusError::TooManyRecords);
+    }
+    let mut seen = BTreeSet::new();
+    let mut records = Vec::with_capacity(items.len());
+    for (idx, item) in items.iter().enumerate() {
+        let rec = item.as_object().ok_or(CorpusError::Malformed(idx + 1))?;
+        let id = rec
+            .get("id")
+            .or_else(|| rec.get("csl_id"))
+            .and_then(Value::as_str)
+            .and_then(nonblank)
+            .ok_or(CorpusError::InvalidIdentifier(idx + 1))?;
+        check_unique_and_limit(&mut seen, &id, idx + 1, limits.max_records)?;
+        let year = rec
+            .get("year")
+            .or_else(|| rec.get("publication_year"))
+            .and_then(Value::as_i64)
+            .and_then(|y| i32::try_from(y).ok());
+        records.push(CorpusRecord {
+            id,
+            title: rec.get("title").and_then(Value::as_str).and_then(nonblank),
+            publication_year: year,
+            document_type: rec
+                .get("document_type")
+                .or_else(|| rec.get("type"))
+                .and_then(Value::as_str)
+                .and_then(nonblank),
+            language: rec
+                .get("language")
+                .and_then(Value::as_str)
+                .and_then(nonblank),
+            journal: rec
+                .get("source")
+                .or_else(|| rec.get("journal"))
+                .or_else(|| rec.get("source_journal"))
+                .and_then(Value::as_str)
+                .and_then(nonblank),
+            doi: rec.get("doi").and_then(Value::as_str).and_then(clean_doi),
+            authors: str_list(rec.get("authors")),
+            affiliations: str_list(rec.get("affiliations")),
+            countries: str_list(rec.get("countries")),
+            keywords: str_list(rec.get("keywords")),
+            keyword_plus: str_list(rec.get("keyword_plus")),
+            references: str_list(rec.get("references")),
+            citation_count: rec
+                .get("citations")
+                .or_else(|| rec.get("citation_count"))
+                .and_then(Value::as_u64),
+            abstract_text: rec
+                .get("abstract")
+                .and_then(Value::as_str)
+                .and_then(nonblank),
+            ..CorpusRecord::default()
+        });
+    }
+    Ok(IngestedCorpus {
+        format: "pybibx-neutral-json-v1".to_owned(),
+        input_sha256: sha256_hex(bytes),
+        records,
+        loss_receipts: Vec::new(),
+    })
+}
+
+/// Parse Searchright `org.searchright.bibliographic-record.v1` JSONL into a corpus.
+///
+/// # Errors
+/// Rejects oversized streams, mismatched schema versions, malformed lines,
+/// and duplicate record identities.
+pub fn parse_searchright_jsonl<R: BufRead>(
+    mut reader: R,
+    limits: CorpusLimits,
+) -> Result<IngestedCorpus, CorpusError> {
+    let mut all_bytes = Vec::new();
+    let mut hasher = Sha256::new();
+    let mut line = String::new();
+    let mut seen = BTreeSet::new();
+    let mut records = Vec::new();
+    let mut line_no = 0_usize;
+    loop {
+        line.clear();
+        let n = reader.read_line(&mut line).map_err(|_| CorpusError::Io)?;
+        if n == 0 {
+            break;
+        }
+        line_no += 1;
+        if all_bytes.len().saturating_add(n) > limits.max_bytes {
+            return Err(CorpusError::TooLarge);
+        }
+        all_bytes.extend_from_slice(line.as_bytes());
+        hasher.update(line.as_bytes());
+        if line.trim().is_empty() {
+            continue;
+        }
+        let val: Value =
+            serde_json::from_str(&line).map_err(|_| CorpusError::Malformed(line_no))?;
+        let obj = val.as_object().ok_or(CorpusError::Malformed(line_no))?;
+        if obj.get("schema_version").and_then(Value::as_str) != Some(SOURCE_SCHEMA) {
+            return Err(CorpusError::UnsupportedSchema);
+        }
+        let id = obj
+            .get("record_id")
+            .and_then(Value::as_str)
+            .and_then(nonblank)
+            .ok_or(CorpusError::InvalidIdentifier(line_no))?;
+        check_unique_and_limit(&mut seen, &id, line_no, limits.max_records)?;
+        let kind = obj
+            .get("kind")
+            .and_then(|v| {
+                v.as_str()
+                    .map(str::to_owned)
+                    .or_else(|| v.get("other").and_then(Value::as_str).map(str::to_owned))
+            })
+            .and_then(|s| nonblank(&s));
+        let year = obj
+            .get("publication_year")
+            .and_then(Value::as_i64)
+            .and_then(|y| i32::try_from(y).ok());
+        records.push(CorpusRecord {
+            id,
+            title: obj.get("title").and_then(Value::as_str).and_then(nonblank),
+            publication_year: year,
+            document_type: kind,
+            authors: str_list(obj.get("authors")),
+            doi: obj.get("doi").and_then(Value::as_str).and_then(clean_doi),
+            journal: obj
+                .get("container_title")
+                .or_else(|| obj.get("venue"))
+                .and_then(Value::as_str)
+                .and_then(nonblank),
+            abstract_text: obj
+                .get("abstract")
+                .and_then(Value::as_str)
+                .and_then(nonblank),
+            ..CorpusRecord::default()
+        });
+    }
+    Ok(IngestedCorpus {
+        format: SOURCE_SCHEMA.to_owned(),
+        input_sha256: hex::encode(hasher.finalize()),
+        records,
+        loss_receipts: Vec::new(),
+    })
+}

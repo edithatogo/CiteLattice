@@ -4,7 +4,10 @@
 //! It does not claim support for the proposed revision/event envelope, complete
 //! citation graphs, or name-disambiguated collaboration.
 #![forbid(unsafe_code)]
+pub mod checkpoint;
+pub mod corpus;
 pub mod events;
+pub mod formats;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
