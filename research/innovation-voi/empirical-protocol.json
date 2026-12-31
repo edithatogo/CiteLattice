@@ -1,0 +1,30 @@
+{
+  "schema_version": "org.citelattice.r04-empirical-protocol/1.0.0",
+  "task": "R04",
+  "accessed_at": "2026-12-31T02:46:00Z",
+  "sources": {
+    "owid_energy_data": {
+      "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
+      "license": "CC-BY-4.0",
+      "sha256": "266f2e2baad7975351bc9bb4aa061d22b1da9fe4c47d51d2ac6071e01e171f76"
+    },
+    "openalex_solar": {
+      "url": "https://api.openalex.org/works?filter=default.search:solar+photovoltaics,publication_year:2000-2023&group_by=publication_year",
+      "license": "CC0",
+      "sha256": "83d649087253a9a7edcce7181cca878eaaec518e96dbd1a095c3913d9c0a6c68"
+    },
+    "openalex_wind": {
+      "url": "https://api.openalex.org/works?filter=default.search:wind+turbine,publication_year:2000-2023&group_by=publication_year",
+      "license": "CC0",
+      "sha256": "d04ca4642f1fc687753b0b420d9038cf6547d092af0c059a206111a8b8e4ee34"
+    },
+    "openalex_biofuel": {
+      "url": "https://api.openalex.org/works?filter=default.search:biofuel+energy,publication_year:2000-2023&group_by=publication_year",
+      "license": "CC0",
+      "sha256": "145054341038d03bb365cc69369e1b8da2b432ba3a917192b275e52b97bede21"
+    }
+  },
+  "train_years": "2000-2018",
+  "holdout_years": "2019-2023",
+  "claimed_beyond_frontier": false
+}

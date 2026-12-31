@@ -47,6 +47,18 @@ class EvaluationProgrammeArtifactsTests(unittest.TestCase):
         self.assertEqual(study["voiage_voi"]["currency"], "AUD")
         self.assertIn("NEVER", study["voiage_voi"]["utility_disclaimer"])
         self.assertFalse(study["protocol"]["claimed_beyond_frontier"])
+        emp = study["empirical_study"]
+        self.assertEqual(emp["protocol"]["sources"]["owid_energy_data"]["license"], "CC-BY-4.0")
+        self.assertEqual(len(emp["openalex_lead_lag_and_baselines"]), 3)
+        self.assertIn("NEVER", emp["voiage_empirical_residual_voi"]["utility_disclaimer"])
+
+    def test_e07_s2and_and_r03_hrec_package_present(self) -> None:
+        e07 = json.loads((ROOT / "benchmarks/entities/manifest.json").read_text(encoding="utf-8"))
+        self.assertIn("ODC-By", e07["license"])
+        self.assertEqual(sorted(e07["splits"].keys()), ["arnetminer", "pubmed", "qian"])
+        hrec = ROOT / "research/imaging/hrec-ethics-and-preregistration-package.md"
+        self.assertTrue(hrec.is_file())
+        self.assertIn("OSF Pre-Registration", hrec.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

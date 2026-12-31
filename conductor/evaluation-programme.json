@@ -193,9 +193,10 @@
         "03",
         "12"
       ],
-      "state": "protocol_and_automated_verified",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
-      "research_question": null
+      "research_question": null,
+      "implementation_note": "Evaluated across 3 official allenai/S2AND public splits (arnetminer, qian, pubmed; 16,557 sigs, 3,085 clusters) under ODC-By with raw data deleted post-run."
     },
     {
       "id": "E08",
@@ -348,7 +349,8 @@
       ],
       "state": "protocol_and_automated_verified",
       "claimed_beyond_frontier": false,
-      "research_question": "Do traceable, uncertainty-aware scenes improve identification of misleading evidence changes compared with conventional science maps?"
+      "research_question": "Do traceable, uncertainty-aware scenes improve identification of misleading evidence changes compared with conventional science maps?",
+      "implementation_note": "HREC/IRB low-risk ethics and OSF pre-registration package authored; awaiting human ethics submission and recruitment."
     },
     {
       "id": "R04",
@@ -376,7 +378,8 @@
       ],
       "state": "verified_scoped",
       "claimed_beyond_frontier": false,
-      "research_question": "Do improved scholarly measurements change out-of-time adoption predictions and evidence-investment decisions, rather than merely describing past attention?"
+      "research_question": "Do improved scholarly measurements change out-of-time adoption predictions and evidence-investment decisions, rather than merely describing past attention?",
+      "implementation_note": "Executed synthetic + real-world empirical OWID Energy (CC-BY-4.0) + OpenAlex (CC0) 2000-2023 study via live Innovate 0.7.0a1 and Voiage 3.1.0."
     },
     {
       "id": "E10",

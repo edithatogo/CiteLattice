@@ -25,7 +25,7 @@ Only materialized executable tracks are listed here; the full 00–12 roadmap be
 | 09 — Dependency evaluation | Scaffolded | Polars/graph/datafusion/render/backend substitutions only on evidence | Isolated compile, security, benchmark and parity |
 | 10 — [Lean agent harness/security](tracks/10-parser-fuzzing/plan.md) | Parser fuzzing increment in progress; other security work planned | CodeQL, Gitleaks, deny/audit/vet, fuzz/property/mutation with adaptive CI | Exact revision observed hosted CI |
 | 11 — Innovate/Voiage research | Specified | Hold-out prediction, decision-value estimation | Registered/frozen protocol and independent analysis |
-| 12 — [Scientific evaluation](tracks/12-scientific-evaluation/spec.md) | E01–E06, E08–E12, R01–R02, R04 verified (scoped); E07 external S2AND & R03 human study pending | Citation kernels plus E01–E12/R01–R04 verification/research programme | Live 3-way E05, live Searchright E06, R `igraph` E08, E10 benchmarks, live `Innovate`/`Voiage` R04, RO-Crate E11 & claim boundaries E12 |
+| 12 — [Scientific evaluation](tracks/12-scientific-evaluation/spec.md) | E01–E12, R01–R02, R04 verified (scoped); R03 HREC package ready (human recruitment pending) | Citation kernels plus E01–E12/R01–R04 verification/research programme | Live 3-way E05, live Searchright E06, S2AND E07, R `igraph` E08, E10 benchmarks, empirical OWID+OpenAlex+`Innovate`/`Voiage` R04, RO-Crate E11 & claim boundaries E12 |
 
 Each planned track should have one small implementation PR at a time. Avoid automatic phase/subissue multiplication. Do not claim the previous scaffold has been migrated until it is actually present and compiling.
 

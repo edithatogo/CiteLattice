@@ -10,7 +10,7 @@
 {"task": "E04", "path": "Cargo.lock", "sha256": "d6d318d3649d64dd72a81d82610e7b288086edd5350328c2d2abf36f36b26367", "bytes": 39631, "status": "verified_present"}
 {"task": "E04", "path": "verification/native-ci-receipt.json", "sha256": "4bea5df568d10cd2dd608b4cff1f4778d23852126a8ac11a91cefdac3a36400a", "bytes": 2057, "status": "verified_present"}
 {"task": "E04", "path": "verification/dependency-review.json", "sha256": "987d03ff03c7aaf6714fe054cf2179713b5f888154bb90cd4b9933d6f9248201", "bytes": 1030, "status": "verified_present"}
-{"task": "E05", "path": "verification/comparators/manifest.json", "sha256": "615b71c021cdb3c3e28542e088e98cab1ae130391fd043e5cafda129a5c967c8", "bytes": 5902, "status": "verified_present"}
+{"task": "E05", "path": "verification/comparators/manifest.json", "sha256": "d3a7e3c303fa077a06a16f809b9e38d7b37823f1f299c1df34189f94a319e23f", "bytes": 5902, "status": "verified_present"}
 {"task": "E05", "path": "verification/comparators/results.parquet", "sha256": "7713e3f586fca8a85ac95875a5e046670c8ec2d7702bf7b841b0b5ff8e0f3f91", "bytes": 41987, "status": "verified_present"}
 {"task": "E05", "path": "docs/evaluation/method-parity.md", "sha256": "512700a465635098c43441088134ff34f19f823d27f1dc8acbb40f62d369539f", "bytes": 2835, "status": "verified_present"}
 {"task": "E06", "path": "integration/searchright-citation-slice.json", "sha256": "fb529d7cc219e4191268c685823c5027af49129c03b8aaebe18374153d02c2ad", "bytes": 9876, "status": "verified_present"}
@@ -18,8 +18,8 @@
 {"task": "E06", "path": "crates/citelattice-ingest/src/events.rs", "sha256": "b1ef23188c878ae394411859d83655ebf4e9ea5262c59555f0ae89b2ff008ca0", "bytes": 24716, "status": "verified_present"}
 {"task": "E06", "path": "crates/citelattice-ingest/tests/events.rs", "sha256": "28b103f68b8d9a544ab0963cbd2362a5709d854441fd0778776c61a9f6fde1bc", "bytes": 10849, "status": "verified_present"}
 {"task": "E06", "path": "contracts/json-schema/scholarly-event-snapshot.v1.schema.json", "sha256": "118b8a165c9060e5f6a3a2d87d752944e357ea9146053df0f0a3c709e190a892", "bytes": 2777, "status": "verified_present"}
-{"task": "E07", "path": "benchmarks/entities/manifest.json", "sha256": "74479c86ae2ee97982319c8d6daa8844abb20428bbf63e4cbd7de59e9c9dc2f6", "bytes": 305, "status": "verified_present"}
-{"task": "E07", "path": "verification/entities/results.parquet", "sha256": "ca81c8fac32ed302bfe98dbca6abc4f70e3a849c9a2aec1b00897d61bcf49b70", "bytes": 3339, "status": "verified_present"}
+{"task": "E07", "path": "benchmarks/entities/manifest.json", "sha256": "9f6b8690e0d70b63c6c8459c5fdc552d5a52d36efd866dfbd4bb8cdcf270e6cf", "bytes": 1780, "status": "verified_present"}
+{"task": "E07", "path": "verification/entities/results.parquet", "sha256": "42e261ccc45c40ccd3af3f8b889d87fc7969e9b3cbc078e081f50ddc5e7ac24e", "bytes": 5623, "status": "verified_present"}
 {"task": "E08", "path": "verification/graphs/known-answer.json", "sha256": "588322007d70c468788ad2074419de094931a5a3f5fdda95101926b8c5071850", "bytes": 1242, "status": "verified_present"}
 {"task": "E08", "path": "verification/graphs/comparator-results.parquet", "sha256": "1ed699a45ee70e8c32adeddbc5e8d663f9aa232e53d6a47fc09d1fe8fff3a56a", "bytes": 1856, "status": "verified_present"}
 {"task": "E09", "path": "verification/outputs/roundtrip-manifest.json", "sha256": "887b3873013f6c6f83cfc95c8b2d7a35cdb19f98fb69919aef427ee34780df20", "bytes": 11988, "status": "verified_present"}
@@ -33,11 +33,15 @@
 {"task": "R01", "path": "research/coverage/results.parquet", "sha256": "811ba939f6be396dc47e5dbf163a1ee8c453d353daa490015424421a87517b00", "bytes": 2415, "status": "verified_present"}
 {"task": "R02", "path": "research/incremental/event-fixtures.jsonl", "sha256": "da7c8aae3ecb8543c98b8cdd22311206c2cda0d4764a0d30eb0e9cca4a5fb003", "bytes": 127958, "status": "verified_present"}
 {"task": "R02", "path": "research/incremental/replay-results.parquet", "sha256": "86f352aa17426534493dc800c47da568cda9ca0e2d18afb7b76f248761ae57c4", "bytes": 2655, "status": "verified_present"}
-{"task": "R03", "path": "research/imaging/protocol.json", "sha256": "a63fda4a0620063e0bce43b7ce5e2f596fd63e88a193599fcaedfbc00fe9b9cc", "bytes": 241, "status": "verified_present"}
+{"task": "R03", "path": "research/imaging/protocol.json", "sha256": "9a60342c7f3d2d64d7d542681932bfc135275755f9b0d08c7e7c6578a5022201", "bytes": 347, "status": "verified_present"}
 {"task": "R03", "path": "research/imaging/task-ground-truth.json", "sha256": "e5c303b6f4c017d63e61b247153e4e4a1d275cbd14797231f2f80b659e6b766c", "bytes": 267, "status": "verified_present"}
 {"task": "R03", "path": "research/imaging/results.parquet", "sha256": "382e64823377193e598d8555f3e1065da6dd5e33ded82b8c69ccac46233380a2", "bytes": 1941, "status": "verified_present"}
 {"task": "R04", "path": "research/innovation-voi/protocol.json", "sha256": "c1f17cedc06542d50dd296045158490e77b73d79b44875ceb56f8f4fbe7445b4", "bytes": 568, "status": "verified_present"}
-{"task": "R04", "path": "integration/innovate-voiage-study.json", "sha256": "ab23750dfc84c93766b1bdd53fac19891b12ac18b61237b6b3f9045a70a5631e", "bytes": 2184, "status": "verified_present"}
+{"task": "R04", "path": "integration/innovate-voiage-study.json", "sha256": "a77491014d7585663b81e80f9cba92c16843effe59b0c816ed7e9382d048ddbc", "bytes": 8966, "status": "verified_present"}
 {"task": "R04", "path": "research/innovation-voi/results.parquet", "sha256": "c8deacf25bb3d65e51c475df2e9286921d6899171b767f748d625a81ed2d2a17", "bytes": 1946, "status": "verified_present"}
 {"task": "E10", "path": "benchmarks/performance/manifest.json", "sha256": "423052b2fad2702a89a7fbf8c6c77a0a887ec99177d42612b95f73bcbe408f02", "bytes": 772, "status": "verified_present"}
 {"task": "E10", "path": "benchmarks/performance/raw-results.jsonl", "sha256": "bd1a01da9f4d8a4ba68d011564bee474475d02ac55147e9d5ee0a7dbf89b4824", "bytes": 1242, "status": "verified_present"}
+{"task": "R03", "path": "research/imaging/hrec-ethics-and-preregistration-package.md", "sha256": "1fc2c2a3c92155cd8edb4e30d04beccaf92178bb36ed894c6b85277d422c4bbf", "bytes": 3840, "status": "verified_present"}
+{"task": "R04", "path": "research/innovation-voi/empirical-protocol.json", "sha256": "85df0431e25de9d0a504c7f3327940a0a3490f9ee11fb4c0d4f72ea8e8234328", "bytes": 1316, "status": "verified_present"}
+{"task": "R04", "path": "research/innovation-voi/empirical-results.parquet", "sha256": "347c100da729e0f74b010a280f46289d3534b2b55efb1aaaebeaa5a2ce439c8e", "bytes": 1933, "status": "verified_present"}
+{"task": "E04", "path": ".github/workflows/coverage.yml", "sha256": "c37d00b182ce8ff52c9821dcc6db39aeac0cf183cc676931bb24089e2543219a", "bytes": 1666, "status": "verified_present"}
