@@ -36,10 +36,14 @@ class ConductorSetupTests(unittest.TestCase):
             r"^- \[[ x~]\] \*\*Track:.*?\]\((tracks/[^)]+/index\.md)\)",
             registry, flags=re.MULTILINE)
         self.assertEqual(len(links), len(set(links)))
-        self.assertIn("tracks/00-bibx-migration/index.md", links)
-        for track in ("00", "01", "07", "12"):
+        archived = CONDUCTOR / "archive" / "00-bibx-migration"
+        self.assertTrue((archived / "index.md").is_file())
+        self.assertTrue((archived / "spec.md").is_file())
+        self.assertRegex((archived / "plan.md").read_text(encoding="utf-8"),
+                         r"\[[ x~]\]")
+        for track in ("01", "07", "12"):
             self.assertRegex(registry, rf"(?m)^- \[[~x]\] \*\*Track: {track} —")
-        self.assertGreaterEqual(len(links), 4)
+        self.assertGreaterEqual(len(links), 3)
         for relative in links:
             with self.subTest(track=relative):
                 track = (CONDUCTOR / relative).parent
@@ -49,7 +53,7 @@ class ConductorSetupTests(unittest.TestCase):
                                  r"\[[ x~]\]")
 
     def test_design2_inventory_identity_conserved(self):
-        original = json.loads((CONDUCTOR / "tracks/00-bibx-migration"
+        original = json.loads((CONDUCTOR / "archive/00-bibx-migration"
                                / "baseline-capability-coverage.json")
                               .read_text(encoding="utf-8"))
         current = json.loads((ROOT / "contracts/methods/catalog.json")
