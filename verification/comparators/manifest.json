@@ -110,7 +110,7 @@
   },
   "e04_snapshot": {
     "registry": "conductor/evaluation-programme.json",
-    "registry_sha256": "3d46f625362d029fc109482b275672cadd3ae9a283698ff0c8467e74f3823e53",
+    "registry_sha256": "329698ea836df4f24824ebb108e473e4ceb1e02338421ec92908dfff9de18e43",
     "state": "verified_scoped",
     "required_receipts": [
       "verification/native-ci-receipt.json",

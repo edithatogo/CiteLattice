@@ -145,6 +145,18 @@
         },
         {
           "@id": "benchmarks/performance/raw-results.jsonl"
+        },
+        {
+          "@id": "research/imaging/hrec-ethics-and-preregistration-package.md"
+        },
+        {
+          "@id": "research/innovation-voi/empirical-protocol.json"
+        },
+        {
+          "@id": "research/innovation-voi/empirical-results.parquet"
+        },
+        {
+          "@id": ".github/workflows/coverage.yml"
         }
       ]
     },
@@ -223,7 +235,7 @@
     {
       "@type": "File",
       "@id": "verification/comparators/manifest.json",
-      "sha256": "615b71c021cdb3c3e28542e088e98cab1ae130391fd043e5cafda129a5c967c8",
+      "sha256": "d3a7e3c303fa077a06a16f809b9e38d7b37823f1f299c1df34189f94a319e23f",
       "contentSize": 5902
     },
     {
@@ -271,14 +283,14 @@
     {
       "@type": "File",
       "@id": "benchmarks/entities/manifest.json",
-      "sha256": "74479c86ae2ee97982319c8d6daa8844abb20428bbf63e4cbd7de59e9c9dc2f6",
-      "contentSize": 305
+      "sha256": "9f6b8690e0d70b63c6c8459c5fdc552d5a52d36efd866dfbd4bb8cdcf270e6cf",
+      "contentSize": 1780
     },
     {
       "@type": "File",
       "@id": "verification/entities/results.parquet",
-      "sha256": "ca81c8fac32ed302bfe98dbca6abc4f70e3a849c9a2aec1b00897d61bcf49b70",
-      "contentSize": 3339
+      "sha256": "42e261ccc45c40ccd3af3f8b889d87fc7969e9b3cbc078e081f50ddc5e7ac24e",
+      "contentSize": 5623
     },
     {
       "@type": "File",
@@ -361,8 +373,8 @@
     {
       "@type": "File",
       "@id": "research/imaging/protocol.json",
-      "sha256": "a63fda4a0620063e0bce43b7ce5e2f596fd63e88a193599fcaedfbc00fe9b9cc",
-      "contentSize": 241
+      "sha256": "9a60342c7f3d2d64d7d542681932bfc135275755f9b0d08c7e7c6578a5022201",
+      "contentSize": 347
     },
     {
       "@type": "File",
@@ -385,8 +397,8 @@
     {
       "@type": "File",
       "@id": "integration/innovate-voiage-study.json",
-      "sha256": "ab23750dfc84c93766b1bdd53fac19891b12ac18b61237b6b3f9045a70a5631e",
-      "contentSize": 2184
+      "sha256": "a77491014d7585663b81e80f9cba92c16843effe59b0c816ed7e9382d048ddbc",
+      "contentSize": 8966
     },
     {
       "@type": "File",
@@ -405,6 +417,30 @@
       "@id": "benchmarks/performance/raw-results.jsonl",
       "sha256": "bd1a01da9f4d8a4ba68d011564bee474475d02ac55147e9d5ee0a7dbf89b4824",
       "contentSize": 1242
+    },
+    {
+      "@type": "File",
+      "@id": "research/imaging/hrec-ethics-and-preregistration-package.md",
+      "sha256": "1fc2c2a3c92155cd8edb4e30d04beccaf92178bb36ed894c6b85277d422c4bbf",
+      "contentSize": 3840
+    },
+    {
+      "@type": "File",
+      "@id": "research/innovation-voi/empirical-protocol.json",
+      "sha256": "85df0431e25de9d0a504c7f3327940a0a3490f9ee11fb4c0d4f72ea8e8234328",
+      "contentSize": 1316
+    },
+    {
+      "@type": "File",
+      "@id": "research/innovation-voi/empirical-results.parquet",
+      "sha256": "347c100da729e0f74b010a280f46289d3534b2b55efb1aaaebeaa5a2ce439c8e",
+      "contentSize": 1933
+    },
+    {
+      "@type": "File",
+      "@id": ".github/workflows/coverage.yml",
+      "sha256": "c37d00b182ce8ff52c9821dcc6db39aeac0cf183cc676931bb24089e2543219a",
+      "contentSize": 1666
     }
   ]
 }

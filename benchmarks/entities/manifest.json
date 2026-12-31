@@ -1,8 +1,34 @@
 {
-  "schema_version": "org.citelattice.e07-entities-manifest/1.0.0",
+  "schema_version": "org.citelattice.e07-entities-manifest/2.0.0",
   "task": "E07",
-  "benchmark_scope": "open_synthetic_error_propagation_slice",
-  "s2and_external_dataset": "pending_external_download_and_license_review",
-  "records": 12,
-  "results_parquet": "verification/entities/results.parquet"
+  "benchmark_scope": "official_allenai_s2and_public_splits",
+  "source_repository": "https://github.com/allenai/S2AND",
+  "s3_prefix": "https://ai2-s2-research-public.s3-us-west-2.amazonaws.com/s2and-release/",
+  "license": "ODC-By (Open Data Commons Attribution License v1.0)",
+  "license_file_sha256": "d56ae0d9ee04b7b71b6e789211652c0105f0adf93d0027e10918c8572e5b714f",
+  "license_review_status": "verified_odc_by_no_redistribution_in_git",
+  "redistribution_policy": "Raw S2AND files were downloaded to /tmp for evaluation only and deleted; only aggregate metrics and SHA-256 checksums are committed.",
+  "splits": {
+    "arnetminer": {
+      "signatures": 7144,
+      "ground_truth_clusters": 1512,
+      "clusters_sha256": "10ed8a38e00ec3c999b71b1a3a817fe06bc9fec6ab42dff541814caacafe640e",
+      "signatures_sha256": "bb32d0c28eda0d56fa4049c3d3a78b8c1451b81454d758879ce89fff3e9a72e3",
+      "papers_sha256": "19484aa229454e99bc383c06b1e9258109f7ad1fb0e70bbd15054e50dc39704a"
+    },
+    "qian": {
+      "signatures": 6542,
+      "ground_truth_clusters": 1188,
+      "clusters_sha256": "7cc3dfb23d309bb40d54b83a0209266239184846e5a4663b4131cb148c303571",
+      "signatures_sha256": "ddf2a2bb5626494b7a73d2c1019eadc823f5c1ba8fcf67b540c3bcdf85a94a32"
+    },
+    "pubmed": {
+      "signatures": 2871,
+      "ground_truth_clusters": 385,
+      "clusters_sha256": "55489d4fd82a4434406d3811c2ec45bdf94400b77223d235cc3b03fed2070e78",
+      "signatures_sha256": "9c7c0576f9d688683c6f435268b8ae808ea6e858facdf6155fdff715a88f6ed2"
+    }
+  },
+  "results_parquet": "verification/entities/results.parquet",
+  "results_parquet_sha256": "42e261ccc45c40ccd3af3f8b889d87fc7969e9b3cbc078e081f50ddc5e7ac24e"
 }

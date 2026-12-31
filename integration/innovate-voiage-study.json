@@ -69,5 +69,219 @@
     "utility_disclaimer": "Explicit hypothetical AUD net-benefit decision frame; citation counts are NEVER treated as utilities."
   },
   "results_parquet": "research/innovation-voi/results.parquet",
-  "results_parquet_sha256": "c8deacf25bb3d65e51c475df2e9286921d6899171b767f748d625a81ed2d2a17"
+  "results_parquet_sha256": "c8deacf25bb3d65e51c475df2e9286921d6899171b767f748d625a81ed2d2a17",
+  "empirical_study": {
+    "protocol": {
+      "schema_version": "org.citelattice.r04-empirical-protocol/1.0.0",
+      "task": "R04",
+      "accessed_at": "2026-12-31T02:46:00Z",
+      "sources": {
+        "owid_energy_data": {
+          "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
+          "license": "CC-BY-4.0",
+          "sha256": "266f2e2baad7975351bc9bb4aa061d22b1da9fe4c47d51d2ac6071e01e171f76"
+        },
+        "openalex_solar": {
+          "url": "https://api.openalex.org/works?filter=default.search:solar+photovoltaics,publication_year:2000-2023&group_by=publication_year",
+          "license": "CC0",
+          "sha256": "83d649087253a9a7edcce7181cca878eaaec518e96dbd1a095c3913d9c0a6c68"
+        },
+        "openalex_wind": {
+          "url": "https://api.openalex.org/works?filter=default.search:wind+turbine,publication_year:2000-2023&group_by=publication_year",
+          "license": "CC0",
+          "sha256": "d04ca4642f1fc687753b0b420d9038cf6547d092af0c059a206111a8b8e4ee34"
+        },
+        "openalex_biofuel": {
+          "url": "https://api.openalex.org/works?filter=default.search:biofuel+energy,publication_year:2000-2023&group_by=publication_year",
+          "license": "CC0",
+          "sha256": "145054341038d03bb365cc69369e1b8da2b432ba3a917192b275e52b97bede21"
+        }
+      },
+      "train_years": "2000-2018",
+      "holdout_years": "2019-2023",
+      "claimed_beyond_frontier": false
+    },
+    "innovate_empirical_fits": [
+      {
+        "technology": "solar",
+        "model": "bass",
+        "train_years": "2000-2018",
+        "holdout_years": "2019-2023",
+        "holdout_rmse_twh": 275.81,
+        "holdout_mape_pct": 13.43,
+        "parameters": {
+          "m": 1356.578839,
+          "p": 0.000275,
+          "q": 0.38428
+        }
+      },
+      {
+        "technology": "solar",
+        "model": "logistic",
+        "train_years": "2000-2018",
+        "holdout_years": "2019-2023",
+        "holdout_rmse_twh": 289.55,
+        "holdout_mape_pct": 14.3,
+        "parameters": {
+          "L": 1309.085614,
+          "k": 0.390798,
+          "x0": 18.664476
+        }
+      },
+      {
+        "technology": "solar",
+        "model": "gompertz",
+        "train_years": "2000-2018",
+        "holdout_years": "2019-2023",
+        "holdout_rmse_twh": 61.56,
+        "holdout_mape_pct": 4.02,
+        "parameters": {
+          "a": 12452.920351,
+          "b": 12.477862,
+          "c": 0.077695
+        }
+      },
+      {
+        "technology": "wind",
+        "model": "bass",
+        "train_years": "2000-2018",
+        "holdout_years": "2019-2023",
+        "holdout_rmse_twh": 134.7,
+        "holdout_mape_pct": 4.86,
+        "parameters": {
+          "m": 3500.328521,
+          "p": 0.003804,
+          "q": 0.183487
+        }
+      },
+      {
+        "technology": "wind",
+        "model": "logistic",
+        "train_years": "2000-2018",
+        "holdout_years": "2019-2023",
+        "holdout_rmse_twh": 286.31,
+        "holdout_mape_pct": 11.06,
+        "parameters": {
+          "L": 2282.434004,
+          "k": 0.243381,
+          "x0": 17.133992
+        }
+      },
+      {
+        "technology": "wind",
+        "model": "gompertz",
+        "train_years": "2000-2018",
+        "holdout_years": "2019-2023",
+        "holdout_rmse_twh": 82.11,
+        "holdout_mape_pct": 3.35,
+        "parameters": {
+          "a": 10515.007796,
+          "b": 6.166549,
+          "c": 0.059545
+        }
+      },
+      {
+        "technology": "biofuel",
+        "model": "bass",
+        "train_years": "2000-2018",
+        "holdout_years": "2019-2023",
+        "holdout_rmse_twh": 85.57,
+        "holdout_mape_pct": 12.59,
+        "parameters": {
+          "m": 780.549186,
+          "p": 0.058997,
+          "q": 0.0
+        }
+      },
+      {
+        "technology": "biofuel",
+        "model": "logistic",
+        "train_years": "2000-2018",
+        "holdout_years": "2019-2023",
+        "holdout_rmse_twh": 12.83,
+        "holdout_mape_pct": 1.41,
+        "parameters": {
+          "L": 1058.759877,
+          "k": 0.110003,
+          "x0": 17.503645
+        }
+      },
+      {
+        "technology": "biofuel",
+        "model": "gompertz",
+        "train_years": "2000-2018",
+        "holdout_years": "2019-2023",
+        "holdout_rmse_twh": 18.24,
+        "holdout_mape_pct": 2.47,
+        "parameters": {
+          "a": 3626.924471,
+          "b": 3.297614,
+          "c": 0.030879
+        }
+      }
+    ],
+    "openalex_lead_lag_and_baselines": [
+      {
+        "technology": "solar",
+        "openalex_query": "solar photovoltaics",
+        "linear_trend_holdout_rmse_twh": 767.5,
+        "best_innovate_holdout_rmse_twh": 61.56,
+        "first_diff_spearman_r": 0.9417,
+        "first_diff_p": 0.0,
+        "lag_0y_spearman_r": 0.9974,
+        "lag_0y_p": 0.0,
+        "lag_1y_spearman_r": 0.997,
+        "lag_1y_p": 0.0,
+        "lag_2y_spearman_r": 0.9966,
+        "lag_2y_p": 0.0,
+        "lag_3y_spearman_r": 0.9961,
+        "lag_3y_p": 0.0
+      },
+      {
+        "technology": "wind",
+        "openalex_query": "wind turbine",
+        "linear_trend_holdout_rmse_twh": 678.8,
+        "best_innovate_holdout_rmse_twh": 82.11,
+        "first_diff_spearman_r": 0.7964,
+        "first_diff_p": 5e-06,
+        "lag_0y_spearman_r": 1.0,
+        "lag_0y_p": 0.0,
+        "lag_1y_spearman_r": 1.0,
+        "lag_1y_p": 0.0,
+        "lag_2y_spearman_r": 1.0,
+        "lag_2y_p": 0.0,
+        "lag_3y_spearman_r": 1.0,
+        "lag_3y_p": 0.0
+      },
+      {
+        "technology": "biofuel",
+        "openalex_query": "biofuel energy",
+        "linear_trend_holdout_rmse_twh": 48.71,
+        "best_innovate_holdout_rmse_twh": 12.83,
+        "first_diff_spearman_r": 0.6482,
+        "first_diff_p": 0.000823,
+        "lag_0y_spearman_r": 0.9991,
+        "lag_0y_p": 0.0,
+        "lag_1y_spearman_r": 1.0,
+        "lag_1y_p": 0.0,
+        "lag_2y_spearman_r": 1.0,
+        "lag_2y_p": 0.0,
+        "lag_3y_spearman_r": 1.0,
+        "lag_3y_p": 0.0
+      }
+    ],
+    "voiage_empirical_residual_voi": {
+      "currency": "AUD_millions",
+      "parameterized_from": "solar_best_innovate_holdout_rmse_twh",
+      "solar_holdout_rmse_twh": 61.56,
+      "study_cost_aud_m": 0.5,
+      "evpi_aud_m": 6.2348,
+      "evppi_demand_forecast_aud_m": 0.0,
+      "evppi_net_margin_aud_m": 6.2222,
+      "enbs_ceiling_net_margin_aud_m": 5.7222,
+      "utility_disclaimer": "Explicit hypothetical AUD net-benefit frame parameterized by empirical OWID forecast residuals; OpenAlex publication counts are NEVER treated as utilities."
+    },
+    "results_parquet": "research/innovation-voi/empirical-results.parquet",
+    "results_parquet_sha256": "347c100da729e0f74b010a280f46289d3534b2b55efb1aaaebeaa5a2ce439c8e"
+  }
 }
