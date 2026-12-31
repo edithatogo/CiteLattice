@@ -29,7 +29,7 @@ history is created. Original design.2 Python checks passed 22/22; this is not
 evidence of Rust compilation or native API equivalence. Agent-host activation
 and exact updated-head qualification remain separate.
 
-## Observed setup receipt
+## Observed setup receipt (historical, 2026-11-27)
 
 At `35ef3876434adf9954e5b1f367d76ff227a29156`, hosted schema job
 `140232230823` in run `45915076179` checked out the pinned upstream submodule
@@ -65,8 +65,13 @@ At `main` @ `80ff2867fda4848cbcaa5ffc571d0c9ef93fa77e`:
     `rfc3339-validator==0.1.4`, `six==1.17.0`, and E09 readers from
     `verification/outputs/requirements.txt`): **87 passed, 0 failed, 0 skipped**.
 - **Source/API crosswalk:** reconciled against `main` @ `80ff286` in
-  [migration.md](migration.md). Track 00 directory
-  `conductor/tracks/00-bibx-migration/` is retained in place to preserve
-  `tests/test_conductor_setup.py` and `tests/test_track00_migration.py`.
+  [migration.md](migration.md). Track 00 directory is archived at
+  `conductor/archive/00-bibx-migration/`, preserving the immutable historical
+  artifacts (`source-manifest.json`, `baseline-contracts.json.gz`,
+  `baseline-capability-coverage.json`), with `tests/test_conductor_setup.py`
+  and `tests/test_track00_migration.py` updated to verify the archived location.
   Scientific certification and beyond-frontier claims remain separate
   (`claimed_beyond_frontier: false`).
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions 10f5b54
