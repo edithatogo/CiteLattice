@@ -1,0 +1,131 @@
+//! Integration tests for unified corpus and bibliographic format parsers.
+use std::io::Cursor;
+
+use citelattice_ingest::corpus::{
+    CorpusError, CorpusLimits, parse_csl_json, parse_searchright_jsonl,
+    parse_searchright_pybibx_json,
+};
+use citelattice_ingest::formats::{parse_bibtex, parse_ris, parse_wos_tagged};
+
+#[test]
+fn parses_csl_json_with_loss_receipts_and_doi_normalization() {
+    let raw = br#"[
+        {
+            "id": "w1",
+            "title": "Rural Health Systems",
+            "type": "article-journal",
+            "language": "en",
+            "container-title": "Aust J Rural Health",
+            "DOI": "https://doi.org/10.1234/ABC.1",
+            "author": [{"family": "Smith", "given": "Ada"}, {"literal": "CHHHS Group"}],
+            "issued": {"date-parts": [[2024, 5]]},
+            "keyword": "health; equity",
+            "references": ["10.5555/ref1"],
+            "cited-by-count": 14,
+            "volume": "32"
+        }
+    ]"#;
+    let corpus = parse_csl_json(raw, CorpusLimits::default()).expect("valid csl-json");
+    assert_eq!(corpus.records.len(), 1);
+    let r = &corpus.records[0];
+    assert_eq!(r.id, "w1");
+    assert_eq!(r.publication_year, Some(2024));
+    assert_eq!(r.doi.as_deref(), Some("10.1234/abc.1"));
+    assert_eq!(r.authors, vec!["Smith, Ada", "CHHHS Group"]);
+    assert_eq!(r.keywords, vec!["health", "equity"]);
+    assert_eq!(r.citation_count, Some(14));
+    assert_eq!(corpus.loss_receipts.len(), 1);
+    assert_eq!(corpus.loss_receipts[0].affected_records, 1);
+}
+
+#[test]
+fn rejects_duplicate_ids_and_oversized_inputs() {
+    let dup = br#"[{"id": "a"}, {"id": "a"}]"#;
+    assert_eq!(
+        parse_csl_json(dup, CorpusLimits::default()),
+        Err(CorpusError::DuplicateId(2))
+    );
+    let tiny = CorpusLimits {
+        max_bytes: 4,
+        max_records: 10,
+    };
+    assert_eq!(parse_csl_json(dup, tiny), Err(CorpusError::TooLarge));
+}
+
+#[test]
+fn parses_searchright_pybibx_neutral_and_jsonl() {
+    let neutral = br#"{
+        "profile_version": "pybibx-neutral-json-v1",
+        "records": [
+            {
+                "id": "sr-1",
+                "title": "Bibliometrics at Scale",
+                "year": 2025,
+                "source": "Scientometrics",
+                "doi": "doi:10.9999/sr1",
+                "authors": ["Lin, A."],
+                "affiliations": ["Cairns Hospital"],
+                "countries": ["Australia"],
+                "keywords": ["bibliometrics"],
+                "references": ["10.1111/r1"],
+                "citations": 7
+            }
+        ]
+    }"#;
+    let c = parse_searchright_pybibx_json(neutral, CorpusLimits::default()).expect("neutral");
+    assert_eq!(c.records.len(), 1);
+    assert_eq!(c.records[0].doi.as_deref(), Some("10.9999/sr1"));
+    assert_eq!(c.records[0].citation_count, Some(7));
+
+    let bad_ver = br#"{"profile_version": "pybibx-neutral-json-v99", "records": []}"#;
+    assert_eq!(
+        parse_searchright_pybibx_json(bad_ver, CorpusLimits::default()),
+        Err(CorpusError::UnsupportedSchema)
+    );
+
+    let jsonl = br#"{"schema_version":"org.searchright.bibliographic-record.v1","record_id":"r1","source_receipt_id":"rc1","native_id":"n1","title":"Paper","kind":"article","publication_year":2023,"authors":["Ada"]}
+"#;
+    let jc = parse_searchright_jsonl(Cursor::new(jsonl), CorpusLimits::default()).expect("jsonl");
+    assert_eq!(jc.records.len(), 1);
+    assert_eq!(jc.records[0].publication_year, Some(2023));
+}
+
+#[test]
+fn parses_bibtex_ris_and_wos_tagged_with_loss_receipts() {
+    let bib = br"
+@article{k1,
+  title = {{Open Science} in Health},
+  author = {Doe, Jane and Roe, John},
+  year = {2022},
+  journal = {J Med},
+  doi = {https://doi.org/10.1000/Bib1},
+  keywords = {open access, reproducibility},
+  custom_note = {kept only in source}
+}
+";
+    let bc = parse_bibtex(bib, CorpusLimits::default()).expect("bibtex");
+    assert_eq!(bc.records.len(), 1);
+    assert_eq!(bc.records[0].id, "k1");
+    assert_eq!(bc.records[0].authors, vec!["Doe, Jane", "Roe, John"]);
+    assert_eq!(bc.records[0].doi.as_deref(), Some("10.1000/bib1"));
+    assert!(bc.loss_receipts.iter().any(|l| l.field == "custom_note"));
+
+    let ris = b"TY  - JOUR\nID  - ris1\nTI  - Regional Care\nAU  - Chen, Li\nPY  - 2021\nDO  - 10.2000/ris1\nKW  - equity\nXX  - unmapped\nER  - \n";
+    let rc = parse_ris(ris, CorpusLimits::default()).expect("ris");
+    assert_eq!(rc.records.len(), 1);
+    assert_eq!(rc.records[0].id, "ris1");
+    assert_eq!(rc.records[0].publication_year, Some(2021));
+    assert!(rc.loss_receipts.iter().any(|l| l.field == "XX"));
+
+    let wos = b"FN Clarivate\nVR 1.0\nPT J\nAU Smith, A\nTI Clinical Outcomes\nSO BMJ Open\nPY 2020\nDI 10.3000/wos1\nDE care; quality\nID health\nCR Doe J, 2018, DOI 10.4000/ref1\nTC 19\nFU NHMRC [APP123456]\nC1 Cairns Hospital, Australia.\nLA English\nDT Article\nUT WOS:0001\nZ9 21\nER\nEF\n";
+    let wc = parse_wos_tagged(wos, CorpusLimits::default()).expect("wos");
+    assert_eq!(wc.records.len(), 1);
+    let wr = &wc.records[0];
+    assert_eq!(wr.id, "WOS:0001");
+    assert_eq!(wr.citation_count, Some(19));
+    assert_eq!(wr.references, vec!["10.4000/ref1"]);
+    assert_eq!(wr.funding[0].funder, "NHMRC");
+    assert_eq!(wr.funding[0].grant_id.as_deref(), Some("APP123456"));
+    assert_eq!(wr.countries, vec!["Australia"]);
+    assert!(wc.loss_receipts.iter().any(|l| l.field == "Z9"));
+}
