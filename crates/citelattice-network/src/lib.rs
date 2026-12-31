@@ -1,5 +1,9 @@
 //! Exact, bounded local citation, reference co-citation and bibliographic coupling.
 #![forbid(unsafe_code)]
+pub mod centrality;
+pub mod cooccurrence;
+pub mod exchange;
+pub mod main_path;
 
 use std::collections::{BTreeMap, BTreeSet};
 
