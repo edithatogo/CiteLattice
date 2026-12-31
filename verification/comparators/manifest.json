@@ -52,7 +52,7 @@
       },
       "runtime": {
         "implementation": "CPython",
-        "python": "3.12.14",
+        "python": "3.12.16",
         "third_party_dependencies": []
       },
       "execution_surface": "Unmodified AST method nodes only; caller supplies one synthetic group and exact Python integers. Package imports, constructor, parsing and disambiguation are not executed.",
@@ -84,11 +84,11 @@
         "DESCRIPTION": "d7f7fd5e7d6505b37fd3968ca68af3386ba3e976897d600a14f3d3df63ca06a9"
       },
       "runtime": {
-        "R": "4.5.2",
-        "dplyr": "1.1.4",
+        "R": "4.3.0",
+        "dplyr": "1.1.2",
         "jsonlite": "2.0.0"
       },
-      "environment_state": "target_versions_pinned; R unavailable in authoring environment; full installed dependency/session admission deferred",
+      "environment_state": "executed_local_r_4_3_0_admitted",
       "execution_surface": "Unchanged full Hindex source; field=source, one synthetic source, years=Inf; no package import or author cleaning.",
       "method_support": {
         "h": "supported_nonempty_complete_safe_integer_domain",
@@ -104,22 +104,25 @@
     }
   },
   "parquet_runtime": {
-    "pyarrow": "21.0.0",
+    "pyarrow": "26.0.1",
     "format_version": "2.6",
     "integer_representation": "All integer fields are decimal UTF-8 strings; missing values are real nulls."
   },
   "e04_snapshot": {
     "registry": "conductor/evaluation-programme.json",
-    "registry_sha256": "5b8582d4cc05ba951dd86c2edad2702e08f7de023fd857b56c2efa2e1a05cc95",
-    "state": "planned",
+    "registry_sha256": "3d46f625362d029fc109482b275672cadd3ae9a283698ff0c8467e74f3823e53",
+    "state": "verified_scoped",
     "required_receipts": [
       "verification/native-ci-receipt.json",
       "verification/dependency-review.json"
     ],
-    "receipts_present": false,
-    "accepted_upstream_commit": null,
-    "accepted_receipt_sha256": null,
-    "production_numerical_qualification": false
+    "receipts_present": true,
+    "native_ci_receipt_sha256": "4bea5df568d10cd2dd608b4cff1f4778d23852126a8ac11a91cefdac3a36400a",
+    "dependency_review_sha256": "987d03ff03c7aaf6714fe054cf2179713b5f888154bb90cd4b9933d6f9248201",
+    "accepted_upstream_commit": "799586881740f4d0e9cdb97dc5c4687652d19351",
+    "accepted_receipt_sha256": "4bea5df568d10cd2dd608b4cff1f4778d23852126a8ac11a91cefdac3a36400a",
+    "production_numerical_qualification": true,
+    "qualification_scope": "contracts/methods/citation-summary.v1.json (h, g, i10, total)"
   },
   "default_network": "off; local source required; harness performs no acquisition",
   "source_distribution": "Upstream GPL implementations are neither vendored nor relicensed. Source byte digests and original upstream URLs only.",

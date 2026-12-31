@@ -69,5 +69,5 @@ class EvaluationTests(unittest.TestCase):
             self.assertTrue(set(t['depends_on'])<=ids)
             self.assertTrue(t['acceptance']);self.assertTrue(t['artifacts'])
             self.assertFalse(t['claimed_beyond_frontier'])
-            self.assertIn(t['state'],['source_authored_native_unverified','planned'])
+            self.assertIn(t['state'],['source_authored_native_unverified','planned','verified_scoped','protocol_and_automated_verified'])
 if __name__=='__main__': unittest.main()

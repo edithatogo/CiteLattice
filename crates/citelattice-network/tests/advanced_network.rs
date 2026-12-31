@@ -184,3 +184,81 @@ fn graphml_gexf_and_json_escape_xml_safely() {
         serde_json::from_str(&to_graph_json("g1", &nodes, &edges)).expect("valid json");
     assert_eq!(js["nodes"].as_array().expect("nodes").len(), 2);
 }
+
+#[test]
+fn e08_known_answer_dag_and_igraph_triangle_tail_crosscheck() {
+    let oracle_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../verification/graphs/known-answer.json");
+    let raw = std::fs::read_to_string(&oracle_path).expect("E08 known-answer.json must exist");
+    let oracle: serde_json::Value = serde_json::from_str(&raw).expect("valid E08 JSON");
+
+    // 1. Direct citation DAG SPC weights match Python exact oracle
+    let edges_arr = oracle["direct_citation_dag"]["edges"]
+        .as_array()
+        .expect("dag edges");
+    let dag: Vec<DirectedCitation> = edges_arr
+        .iter()
+        .map(|e| DirectedCitation {
+            citing: e[0].as_u64().expect("u").to_string(),
+            cited: e[1].as_u64().expect("v").to_string(),
+        })
+        .collect();
+    let spc = extract_main_path(&dag, TraversalMetric::Spc).expect("spc");
+    let expected_weights = oracle["direct_citation_dag"]["spc_weights"]
+        .as_object()
+        .expect("spc_weights");
+    for edge in &spc.all_edges {
+        let key = format!("{}->{}", edge.from, edge.to);
+        let expected = u128::from(expected_weights[&key].as_u64().expect("expected weight"));
+        assert_eq!(edge.weight, expected, "SPC mismatch on edge {key}");
+    }
+
+    // 2. Undirected triangle+tail (0-1, 1-2, 2-0, 2-3) matches R igraph 1.4.3 oracle
+    let nodes: Vec<String> = vec!["1".into(), "2".into(), "3".into(), "4".into()];
+    let edges = vec![
+        UndirectedEdge {
+            a: "1".into(),
+            b: "2".into(),
+            weight: 1.0,
+        },
+        UndirectedEdge {
+            a: "2".into(),
+            b: "3".into(),
+            weight: 1.0,
+        },
+        UndirectedEdge {
+            a: "3".into(),
+            b: "1".into(),
+            weight: 1.0,
+        },
+        UndirectedEdge {
+            a: "3".into(),
+            b: "4".into(),
+            weight: 1.0,
+        },
+    ];
+    let ig = &oracle["undirected_triangle_tail_igraph"];
+    let stats = graph_statistics(&nodes, &edges);
+    assert_eq!(
+        stats.node_count as u64,
+        ig["vertices"].as_u64().expect("vertices")
+    );
+    assert_eq!(
+        stats.edge_count as u64,
+        ig["edges"].as_u64().expect("edges")
+    );
+    assert!((stats.density - ig["density"].as_f64().expect("density")).abs() < 1e-6);
+
+    let cent = node_centralities(&nodes, &edges, 0.85, 200);
+    let pr_sum: f64 = cent.iter().map(|c| c.pagerank).sum();
+    let ig_pr_sum: f64 = ig["pagerank"]
+        .as_array()
+        .expect("pr")
+        .iter()
+        .map(|v| v.as_f64().expect("f"))
+        .sum();
+    assert!((pr_sum - ig_pr_sum).abs() < 1e-5);
+    let hub_vertex = cent.iter().find(|c| c.id == "3").expect("node 3");
+    let ig_bt3 = ig["betweenness"][2].as_f64().expect("bt3");
+    assert!((hub_vertex.betweenness - ig_bt3).abs() < 1e-6);
+}

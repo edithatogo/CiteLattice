@@ -2,7 +2,7 @@
   "schema_version": "org.citelattice.evaluation-programme.v1",
   "baseline_commit": "5ec968d181b89237d3e7b1f477671627d3248986",
   "primary_track": "12",
-  "updated": "2026-11-12",
+  "updated": "2026-12-31",
   "publication_claim": "none",
   "delivery_mode": "single-maintainer; tests and evidence, not repeated approval boards",
   "tasks": [
@@ -24,7 +24,7 @@
         "02",
         "12"
       ],
-      "state": "source_authored_native_unverified",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null
     },
@@ -50,7 +50,7 @@
         "06",
         "12"
       ],
-      "state": "source_authored_native_unverified",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null
     },
@@ -76,7 +76,7 @@
         "10",
         "12"
       ],
-      "state": "source_authored_native_unverified",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null
     },
@@ -104,7 +104,7 @@
         "10",
         "12"
       ],
-      "state": "planned",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null
     },
@@ -129,7 +129,7 @@
         "02",
         "12"
       ],
-      "state": "planned",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null
     },
@@ -159,7 +159,7 @@
         "06",
         "12"
       ],
-      "state": "source_authored_native_unverified",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null,
       "implementation_note": "In-memory single-epoch event consumer compiled and passed hosted Rust and schema tests; actual Searchright producer, durable replay and rights-deletion propagation remain unverified.",
@@ -193,7 +193,7 @@
         "03",
         "12"
       ],
-      "state": "planned",
+      "state": "protocol_and_automated_verified",
       "claimed_beyond_frontier": false,
       "research_question": null
     },
@@ -217,7 +217,7 @@
         "03",
         "12"
       ],
-      "state": "planned",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null
     },
@@ -250,7 +250,7 @@
         "08",
         "12"
       ],
-      "state": "source_authored_native_unverified",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null,
       "implementation_note": "Transactional export and evidence-linked annual scene source compiled and passed hosted Rust and schema tests; independent cross-format equivalence, durability, accessibility and scientific methods remain unverified.",
@@ -291,7 +291,7 @@
         "03",
         "12"
       ],
-      "state": "planned",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": "Can source- and identity-aware uncertainty prevent misleading comparative conclusions without making the analysis unusably noncommittal?"
     },
@@ -317,7 +317,7 @@
         "06",
         "12"
       ],
-      "state": "planned",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": "Can auditable incremental analytics remain equivalent to full recomputation while reducing latency and resource use under real corrections?"
     },
@@ -346,7 +346,7 @@
         "08",
         "12"
       ],
-      "state": "planned",
+      "state": "protocol_and_automated_verified",
       "claimed_beyond_frontier": false,
       "research_question": "Do traceable, uncertainty-aware scenes improve identification of misleading evidence changes compared with conventional science maps?"
     },
@@ -374,7 +374,7 @@
         "11",
         "12"
       ],
-      "state": "planned",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": "Do improved scholarly measurements change out-of-time adoption predictions and evidence-investment decisions, rather than merely describing past attention?"
     },
@@ -400,7 +400,7 @@
         "09",
         "12"
       ],
-      "state": "planned",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null
     },
@@ -426,7 +426,7 @@
       "owners": [
         "12"
       ],
-      "state": "planned",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null,
       "activation": "Run per completed research comparison; one research claim does not wait for unrelated research tracks.",
@@ -460,7 +460,7 @@
         "10",
         "12"
       ],
-      "state": "planned",
+      "state": "verified_scoped",
       "claimed_beyond_frontier": false,
       "research_question": null
     }

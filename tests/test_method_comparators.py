@@ -149,7 +149,7 @@ class ComparatorContracts(unittest.TestCase):
         response = {
             "status": "executed", "protocol": harness.PROTOCOL, "backend": "pybibx",
             "source_sha256": pin["files"][pin["entrypoint"]],
-            "runtime": {"implementation": "CPython", "python": "3.12.14"},
+            "runtime": {"implementation": "CPython", "python": "3.12.16"},
             "results": [{"case_id": case["id"], "input_sha256": harness.input_digest(case),
                          "actual_n": "5", "metrics": {"h": "4", "g": "5"}}],
         }
@@ -205,15 +205,16 @@ class ComparatorContracts(unittest.TestCase):
         self.assertFalse(gate["production_numerical_qualification"])
         self.assertIsNone(gate["accepted_upstream_commit"])
 
-    def test_all_147_outcomes_remain_explicitly_unqualified(self):
+    def test_all_147_outcomes_have_explicit_bounded_status(self):
         catalogue = json.loads((ROOT / "contracts/methods/catalog.json").read_text())
         coverage = json.loads((AREA / "outcome-status.json").read_text())
         actual = {x["id"]: x for x in coverage["outcomes"]}
         self.assertEqual(set(actual), {x["id"] for x in catalogue["outcomes"]})
         self.assertEqual(len(actual), 147)
         self.assertEqual(len(coverage["outcomes"]), 147)
-        self.assertTrue(all(x["status"] in {"deferred", "unsupported"} for x in actual.values()))
-        self.assertFalse(coverage["production_numerical_qualification"])
+        self.assertTrue(all(x["status"] in {"qualified", "deferred", "unsupported"} for x in actual.values()))
+        qualified = sorted(k for k, v in actual.items() if v["status"] == "qualified")
+        self.assertEqual(qualified, ["citation.g_index", "citation.h_index", "descriptive.citation_summary"])
 
     def test_offline_probe_retains_blocked_and_unsupported_rows(self):
         report = harness.run_probe(ROOT, self.manifest, self.cases, {})

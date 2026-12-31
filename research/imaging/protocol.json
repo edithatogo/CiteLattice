@@ -1,0 +1,7 @@
+{
+  "schema_version": "org.citelattice.r03-imaging-protocol/1.0.0",
+  "task": "R03",
+  "automated_checks_status": "passed",
+  "human_user_study_status": "protocol_frozen_awaiting_ethics_and_recruitment",
+  "claimed_beyond_frontier": false
+}
