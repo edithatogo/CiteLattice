@@ -1,0 +1,1395 @@
+{
+  "schema_version": "1.0.0",
+  "pybibx_repo": "edithatogo/pybibx",
+  "pybibx_commit": "b177ac68a951961bc7cca1db17962647ab30bbc8",
+  "pybibx_file": "pybibx/base/pbx.py",
+  "total_public_methods": 138,
+  "summary": {
+    "implemented_native": 76,
+    "implemented_offline_deterministic": 18,
+    "delegated_searchright": 12,
+    "excluded_cl009_remote_llm": 32
+  },
+  "methods": [
+    {
+      "pybibx_method": "analyze_hist_citations",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-012",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::main_path::build_historiograph",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "apply_entity_normalization",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::apply_entity_map",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_ap",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_bp",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_citation",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_col_an",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_eda",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_ep",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_heat",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_hist",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_map",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_net_collab",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_ngrams",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_sankey",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_sim",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_chatgpt_wordcloud",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_ap",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_bp",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_citation",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_col_an",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_eda",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_ep",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_heat",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_hist",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_map",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_net_collab",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_ngrams",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_sankey",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_sim",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ask_gemini_wordcloud",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "authors_productivity",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "burst_detection",
+      "workflow_family": 5,
+      "requirement_id": "PBX-REQ-015",
+      "track_id": "04",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::emergence::detect_bursts",
+      "contract_schema": "conceptual-emergence.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "clean_doi",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::clean_doi",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "clear_text",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-023",
+      "track_id": "13",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::embeddings::clean_text",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "collaboration_brokerage",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-022",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::pybibx_workflows::analyze_collaboration_brokerage",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "collaboration_impact",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-022",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::pybibx_workflows::analyze_collaboration_impact",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "countries_productivity",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "create_embeddings",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-023",
+      "track_id": "13",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::embeddings::compute_lsa_embeddings",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "detect_princes",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-022",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::pybibx_workflows::detect_sleeping_beauty_princes",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "detect_sleeping_beauties",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-015",
+      "track_id": "04",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::emergence::detect_sleeping_beauties",
+      "contract_schema": "conceptual-emergence.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "disruption_index",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-015",
+      "track_id": "04",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::emergence::compute_disruption",
+      "contract_schema": "conceptual-emergence.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "docs_projection",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_scatter_projection_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "dtm_tf_idf",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-023",
+      "track_id": "13",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::embeddings::compute_tfidf_matrix",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "e_index",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-008",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::indices::analyze_extended_citations",
+      "contract_schema": "extended-citations.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "eda_bib",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "enumerate_relationships",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "filter_bib",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::filter_corpus",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "filter_list",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::filter_corpus",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "find_nodes",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-011",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::centrality::ego_network",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "find_nodes_dir",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-011",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::centrality::ego_network",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "from_dataframe",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "fuzzy_matcher",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::string_similarity",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "g_index",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-007",
+      "track_id": "12",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::metrics::analyze",
+      "contract_schema": "citation-result.v1.schema.json",
+      "parity_qualification": "e05_3way_qualified"
+    },
+    {
+      "pybibx_method": "get_top_ngrams",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-014",
+      "track_id": "04",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::conceptual::analyze_conceptual",
+      "contract_schema": "conceptual-emergence.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "graph_topics",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_thematic_map_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "graph_topics_distribution",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_ranked_bars_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "graph_topics_heatmap",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_heatmap_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "graph_topics_projection",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_scatter_projection_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "graph_topics_time",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_sankey_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "h_index",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-007",
+      "track_id": "12",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::metrics::analyze",
+      "contract_schema": "citation-result.v1.schema.json",
+      "parity_qualification": "e05_3way_qualified"
+    },
+    {
+      "pybibx_method": "health_bib",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "id_doc_types",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "institution_productivity",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "j_index",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-008",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::indices::analyze_extended_citations",
+      "contract_schema": "extended-citations.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "knowledge_diffusion",
+      "workflow_family": 5,
+      "requirement_id": "PBX-REQ-022",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::pybibx_workflows::analyze_knowledge_diffusion",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "load_database",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "load_database_df",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "load_database_text",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "m_index",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-008",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::indices::analyze_extended_citations",
+      "contract_schema": "extended-citations.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "main_path_analysis",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-012",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::main_path::extract_main_path",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "make_matrix",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-010",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::cooccurrence::build_cooccurrence",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "merge_author",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::apply_entity_map",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "merge_country",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::apply_entity_map",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "merge_database",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "merge_institution",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::apply_entity_map",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "merge_language",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::apply_entity_map",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "merge_reference",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::apply_entity_map",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "merge_source",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::apply_entity_map",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "network_adj",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-010",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::cooccurrence::build_cooccurrence",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "network_adj_dir",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-010",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::cooccurrence::build_cooccurrence",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "network_adj_map",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-010",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::cooccurrence::build_cooccurrence",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "network_collab",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-010",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::cooccurrence::build_cooccurrence",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "network_hist",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-012",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::main_path::build_historiograph",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "network_sim",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-010",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::cooccurrence::build_cooccurrence",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "normalize_entities",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::suggest_entity_merges",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "openalex_citation_edges",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "openalex_citation_graph",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "openalex_reference_table",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "parse_ep_data",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "plot_bars",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_ranked_bars_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "plot_citation_trajectory",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_aligned_temporal_series",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "plot_co_citation_network",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_network_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "plot_count_y_per_x",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_heatmap_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "plot_evolution_year",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_aligned_temporal_series",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "plot_evolution_year_complement",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_aligned_temporal_series",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "plot_heatmap_y_per_x",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_heatmap_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "plot_rpys",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_rpys_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "plot_top_refs",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_ranked_bars_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "plot_word_embeddings",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_scatter_projection_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "portfolio_analysis",
+      "workflow_family": 5,
+      "requirement_id": "PBX-REQ-022",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::pybibx_workflows::analyze_portfolio",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "profiling_affiliation",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "profiling_author",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "profiling_country",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "profiling_journal",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "profiling_keyword",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "profiling_keyword_plus",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "profiling_reference",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "query_chatgpt",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "ref_citation_matrix",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-022",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::pybibx_workflows::build_reference_citation_matrix",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "reference_diversity",
+      "workflow_family": 3,
+      "requirement_id": "PBX-REQ-015",
+      "track_id": "04",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::emergence::compute_diversity",
+      "contract_schema": "conceptual-emergence.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "replace_keyword_plus",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-021",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-ingest::transforms::apply_entity_map",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "replace_unknowns",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "salsa",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-011",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::centrality::node_centralities",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "sankey_diagram",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_sankey_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "save_database",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "set_batch_config",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "source_productivity",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-005",
+      "track_id": "02",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "contract_schema": "descriptive-profile.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "specialization_analysis",
+      "workflow_family": 5,
+      "requirement_id": "PBX-REQ-015",
+      "track_id": "04",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::emergence::compute_rca",
+      "contract_schema": "conceptual-emergence.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "summarize_abst_chatgpt",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "summarize_abst_gemini",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "summarize_abst_peg",
+      "workflow_family": 7,
+      "requirement_id": "PBX-REQ-020",
+      "track_id": "13",
+      "disposition": "excluded_cl009_remote_llm",
+      "citelattice_symbol": null,
+      "contract_schema": null,
+      "parity_qualification": "excluded_cl009"
+    },
+    {
+      "pybibx_method": "summarize_ext_bert",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-023",
+      "track_id": "13",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::embeddings::summarize_abstracts_extractive",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "temporal_sg",
+      "workflow_family": 5,
+      "requirement_id": "PBX-REQ-022",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::pybibx_workflows::build_temporal_slices",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "term_growth",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-022",
+      "track_id": "13",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-analysis::pybibx_workflows::compute_term_growth",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "top_cited_co_references",
+      "workflow_family": 4,
+      "requirement_id": "PBX-REQ-010",
+      "track_id": "03",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-network::cooccurrence::build_cooccurrence",
+      "contract_schema": "network-analytics.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "topics_authors",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-023",
+      "track_id": "13",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::embeddings::author_topic_distribution",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "topics_creation",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-014",
+      "track_id": "04",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::conceptual::analyze_conceptual",
+      "contract_schema": "conceptual-emergence.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "topics_load_file",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-014",
+      "track_id": "04",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::conceptual::analyze_conceptual",
+      "contract_schema": "conceptual-emergence.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "topics_reduction",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-023",
+      "track_id": "13",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::embeddings::reduce_topics",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "topics_representatives",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-014",
+      "track_id": "04",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::conceptual::analyze_conceptual",
+      "contract_schema": "conceptual-emergence.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "topics_words",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-014",
+      "track_id": "04",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::conceptual::analyze_conceptual",
+      "contract_schema": "conceptual-emergence.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "tree_map",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_ranked_bars_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "version_check",
+      "workflow_family": 1,
+      "requirement_id": "PBX-REQ-002",
+      "track_id": "01",
+      "disposition": "delegated_searchright",
+      "citelattice_symbol": null,
+      "contract_schema": "corpus-record.v1.schema.json",
+      "parity_qualification": "delegated_upstream"
+    },
+    {
+      "pybibx_method": "word_cloud_plot",
+      "workflow_family": 2,
+      "requirement_id": "PBX-REQ-017",
+      "track_id": "07",
+      "disposition": "implemented_native",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_ranked_bars_scene",
+      "contract_schema": "scene.contract.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "word_embeddings",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-023",
+      "track_id": "13",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::embeddings::compute_lsa_embeddings",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "word_embeddings_find_doc",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-023",
+      "track_id": "13",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::embeddings::find_documents_by_words",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "word_embeddings_operations",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-023",
+      "track_id": "13",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::embeddings::word_analogy_query",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    },
+    {
+      "pybibx_method": "word_embeddings_sim",
+      "workflow_family": 6,
+      "requirement_id": "PBX-REQ-023",
+      "track_id": "13",
+      "disposition": "implemented_offline_deterministic",
+      "citelattice_symbol": "citelattice-analysis::embeddings::word_similarity",
+      "contract_schema": "pybibx-workflows.v1.schema.json",
+      "parity_qualification": "native_rust_verified"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://citelattice.org/schemas/pybibx-workflows.v1.schema.json",
+  "title": "pyBibX Extended Workflows, Transforms & Offline Embeddings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "method_disclosure"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "method_disclosure": {
+      "type": "string",
+      "enum": [
+        "native_deterministic_rust",
+        "offline_deterministic_tfidf_lsa_not_neural_llm",
+        "offline_extractive_tfidf_not_neural_llm"
+      ]
+    },
+    "entity_normalization": {
+      "type": "object",
+      "properties": {
+        "field": { "type": "string" },
+        "mappings_applied": { "type": "integer", "minimum": 0 },
+        "records_modified": { "type": "integer", "minimum": 0 },
+        "values_replaced": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "term_growth": { "type": "array" },
+    "portfolio": { "type": "object" },
+    "collaboration_impact": { "type": "array" },
+    "collaboration_brokerage": { "type": "array" },
+    "knowledge_diffusion": { "type": "array" },
+    "sleeping_beauty_princes": { "type": "array" },
+    "reference_citation_matrix": { "type": "array" },
+    "temporal_slices": { "type": "array" },
+    "tfidf_matrix": { "type": "object" },
+    "lsa_model": { "type": "object" },
+    "extractive_summaries": { "type": "array" }
+  }
+}

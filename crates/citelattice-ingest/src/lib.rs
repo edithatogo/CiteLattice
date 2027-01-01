@@ -9,6 +9,7 @@ pub mod corpus;
 pub mod events;
 pub mod formats;
 pub mod lifecycle;
+pub mod transforms;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
