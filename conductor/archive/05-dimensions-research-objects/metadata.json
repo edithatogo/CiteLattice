@@ -1,0 +1,16 @@
+{
+  "id": "05",
+  "name": "Dimensions research objects (source-neutral graph)",
+  "type": "feat",
+  "status": "archived",
+  "created_at": "2026-11-19",
+  "updated_at": "2027-01-01",
+  "modules": [
+    "crates/citelattice-analysis/src/cross_domain.rs",
+    "crates/citelattice-analysis/tests/research_objects.rs"
+  ],
+  "external_gates": [
+    "Licensed Dimensions API entitlement/credentials"
+  ],
+  "claimed_beyond_frontier": false
+}

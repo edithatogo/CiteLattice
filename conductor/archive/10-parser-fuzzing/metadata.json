@@ -1,0 +1,14 @@
+{
+  "id": "10",
+  "name": "Bounded parser fuzzing increment",
+  "type": "security",
+  "status": "archived",
+  "created_at": "2026-11-12",
+  "updated_at": "2027-01-01",
+  "hosted_ci_run_id": 53091250572,
+  "verified_commit": "4a8cc30e9a0b9e15de36692aad2d7b019b9f4c33",
+  "future_scope": [
+    "Additional mutation testing and adaptive-CI scheduling"
+  ],
+  "claimed_beyond_frontier": false
+}

@@ -36,7 +36,12 @@ class ConductorSetupTests(unittest.TestCase):
             r"^- \[[ x~]\] \*\*Track:.*?\]\((tracks/[^)]+/index\.md)\)",
             registry, flags=re.MULTILINE)
         self.assertEqual(len(links), len(set(links)))
-        for archived_name in ("00-bibx-migration", "01-scholarly-events"):
+        for archived_name in (
+            "00-bibx-migration",
+            "01-scholarly-events",
+            "05-dimensions-research-objects",
+            "10-parser-fuzzing",
+        ):
             archived = CONDUCTOR / "archive" / archived_name
             self.assertTrue((archived / "index.md").is_file())
             self.assertTrue((archived / "spec.md").is_file())

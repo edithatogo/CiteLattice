@@ -26,6 +26,7 @@ jobs:
           python-version: '3.15'
       - run: python -m pip install --disable-pip-version-check 'jsonschema==4.26.0' 'rfc3339-validator==0.1.4' 'six==1.17.0'
       - run: python -m unittest discover -s tests -v
+      - run: python -m unittest discover -s conductor/tracks/11-innovate-voiage -p test_protocol.py -v
   rust-core:
     runs-on: ubuntu-latest
     timeout-minutes: 30
