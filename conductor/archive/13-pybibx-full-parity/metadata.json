@@ -1,0 +1,17 @@
+{
+  "id": "13",
+  "name": "Full pyBibX method parity and contracts",
+  "type": "feat",
+  "status": "archived",
+  "created_at": "2027-01-02",
+  "updated_at": "2027-01-02",
+  "pybibx_commit": "b177ac68a951961bc7cca1db17962647ab30bbc8",
+  "total_public_methods": 138,
+  "summary": {
+    "implemented_native": 76,
+    "implemented_offline_deterministic": 18,
+    "delegated_searchright": 12,
+    "excluded_cl009_remote_llm": 32
+  },
+  "claimed_beyond_frontier": false
+}

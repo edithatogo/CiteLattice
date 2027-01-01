@@ -45,3 +45,12 @@ citelattice-ingest    citelattice-network    (petgraph, co-occurrence, centralit
 6. **Ethics-gated demographics:** `analyze_demographics_opt_in` accepts only explicit caller-supplied mappings, preserves `"unknown"` rates, and embeds a mandatory non-self-reported disclosure string.
 7. **Default-deny network & remote models (`CL-009`):** No HTTP clients, remote LLM calls, telemetry, or model downloads exist in any crate.
 8. **Transactional content-addressed export:** Every bundle and interop artifact is staged in a sibling temp dir, SHA-256 digested, verified, and atomically renamed into place. Export denial (`ExportApproval::Denied`) is side-effect-free.
+
+## 4. Full 138-Method `pybibx` Coverage (`pybibx-method-parity.v1.json`)
+
+All 138 public methods in `edithatogo/pybibx/pybibx/base/pbx.py` (`b177ac68a951961bc7cca1db17962647ab30bbc8`) are mapped in [`contracts/methods/pybibx-method-parity.v1.json`](../../contracts/methods/pybibx-method-parity.v1.json):
+
+- **`implemented_native` (76):** Rust kernels across `citelattice-ingest::transforms`, `citelattice-analysis::{descriptive,metrics,indices,conceptual,emergence,pybibx_workflows}`, `citelattice-network`, and `citelattice-visualize::scenes` (incl. `build_ranked_bars_scene` and `build_scatter_projection_scene`).
+- **`implemented_offline_deterministic` (18):** Zero-network, zero-RNG TF-IDF/LSA embeddings, analogies, doc retrieval, topic reduction, author-topic mapping, and extractive summaries in `citelattice-analysis::embeddings` (explicitly disclosing non-neural provenance).
+- **`delegated_searchright` (12):** Acquisition, batching, dataframe/file persistence, and OpenAlex API helpers owned by `edithatogo/searchright` (`CL-018`).
+- **`excluded_cl009_remote_llm` (32):** Remote LLM Q&A and neural downloads (`query_chatgpt`, `summarize_abst_{peg,chatgpt,gemini}`, 14 `ask_chatgpt_*`, 14 `ask_gemini_*`) excluded per `CL-009`.

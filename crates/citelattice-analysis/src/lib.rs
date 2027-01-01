@@ -8,11 +8,13 @@
 pub mod conceptual;
 pub mod cross_domain;
 pub mod descriptive;
+pub mod embeddings;
 pub mod emergence;
 pub mod forecast_decision;
 mod identity;
 pub mod indices;
 mod metrics;
+pub mod pybibx_workflows;
 mod stream;
 mod types;
 mod validate;

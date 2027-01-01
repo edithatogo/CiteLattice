@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://citelattice.org/schemas/pybibx-method-parity.v1.schema.json",
+  "title": "pyBibX Full Public-Method Parity Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pybibx_repo",
+    "pybibx_commit",
+    "pybibx_file",
+    "total_public_methods",
+    "summary",
+    "methods"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "pybibx_repo": { "type": "string", "const": "edithatogo/pybibx" },
+    "pybibx_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "pybibx_file": { "type": "string", "const": "pybibx/base/pbx.py" },
+    "total_public_methods": { "type": "integer", "const": 138 },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "implemented_native",
+        "implemented_offline_deterministic",
+        "delegated_searchright",
+        "excluded_cl009_remote_llm"
+      ],
+      "properties": {
+        "implemented_native": { "type": "integer", "minimum": 0 },
+        "implemented_offline_deterministic": { "type": "integer", "minimum": 0 },
+        "delegated_searchright": { "type": "integer", "minimum": 0 },
+        "excluded_cl009_remote_llm": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "methods": {
+      "type": "array",
+      "minItems": 138,
+      "maxItems": 138,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pybibx_method",
+          "workflow_family",
+          "requirement_id",
+          "track_id",
+          "disposition",
+          "citelattice_symbol",
+          "contract_schema",
+          "parity_qualification"
+        ],
+        "properties": {
+          "pybibx_method": { "type": "string", "minLength": 1 },
+          "workflow_family": { "type": "integer", "minimum": 1, "maximum": 7 },
+          "requirement_id": { "type": "string", "pattern": "^PBX-REQ-[0-9]{3}$" },
+          "track_id": { "type": "string", "minLength": 2 },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "implemented_native",
+              "implemented_offline_deterministic",
+              "delegated_searchright",
+              "excluded_cl009_remote_llm"
+            ]
+          },
+          "citelattice_symbol": { "type": ["string", "null"] },
+          "contract_schema": { "type": ["string", "null"] },
+          "parity_qualification": {
+            "type": "string",
+            "enum": [
+              "e05_3way_qualified",
+              "native_rust_verified",
+              "delegated_upstream",
+              "excluded_cl009"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | CL-001 | Must | Preserve canonical CSL-JSON and exact source provenance independent of analytical projections |
 | CL-002 | Must | Searchright JSONL envelope with version negotiation, correction/retraction, rights, idempotency and replay tests |
-| CL-003 | Must | Comprehensive outcome coverage register: scientific definition, denominators, inputs, algorithm, independent oracle and maturity per method |
+| CL-003 | Must | Comprehensive outcome coverage register: scientific definition, denominators, inputs, algorithm, independent oracle and maturity per method (incl. all 138 public `pybibx` methods in `contracts/methods/pybibx-method-parity.v1.json`) |
 | CL-004 | Must | Separate exact schema, input, entity, method, parameter, implementation, result-table, scene and render revisions |
 | CL-005 | Must | Arrow/Parquet typed tables with explicit units, missingness, rights and identities |
 | CL-006 | Must | Citation and graph indicator correctness with known-answer, temporal and source-coverage tests |

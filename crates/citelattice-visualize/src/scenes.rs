@@ -958,3 +958,110 @@ fn render_aligned_svg(
     svg.push_str("</svg>");
     Ok((positions, svg))
 }
+
+/// Build an offline ranked horizontal bar chart scene (covers ranked bars, top refs, word counts, treemap summaries).
+///
+/// # Errors
+/// Returns [`SceneError::Denied`] when export is not authorised.
+#[allow(clippy::cast_precision_loss)]
+pub fn build_ranked_bars_scene(
+    title: &str,
+    items: &[(String, u64)],
+    approval: ExportApproval,
+) -> Result<GenericScene, SceneError> {
+    check_approval(approval)?;
+    let max_val = items.iter().map(|(_, v)| *v).max().unwrap_or(1).max(1) as f64;
+    let height = 80_usize.max(60 + items.len() * 28);
+    let safe_title = xml_escape(title);
+    let mut svg = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 {height}\" role=\"img\" aria-label=\"{safe_title}\"><title>{safe_title}</title>"
+    );
+    let mut data = Vec::with_capacity(items.len());
+    for (i, (label, count)) in items.iter().enumerate() {
+        let y = 40 + i * 28;
+        let w = (*count as f64 / max_val) * 380.0;
+        let safe_label = xml_escape(label);
+        let _ = write!(
+            svg,
+            "<g data-row-key=\"{safe_label}\"><text x=\"12\" y=\"{}\" font-size=\"11\">{safe_label}</text><rect x=\"180\" y=\"{y}\" width=\"{w:.2}\" height=\"18\" fill=\"#2a6f97\"/><text x=\"{:.2}\" y=\"{}\" font-size=\"10\">{count}</text></g>",
+            y + 13,
+            186.0 + w,
+            y + 13
+        );
+        data.push(json!({"label": label, "count": count}));
+    }
+    svg.push_str("</svg>");
+    let vega_lite = json!({
+        "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+        "title": title,
+        "data": {"values": data},
+        "mark": "bar",
+        "encoding": {
+            "y": {"field": "label", "type": "nominal", "sort": "-x"},
+            "x": {"field": "count", "type": "quantitative"}
+        }
+    });
+    Ok(wrap_scene("ranked_bars", svg, vega_lite))
+}
+
+/// Build an offline 2D scatter projection scene (covers document projections, embeddings, portfolio quadrants).
+///
+/// # Errors
+/// Returns [`SceneError::Denied`] when export is not authorised.
+pub fn build_scatter_projection_scene(
+    title: &str,
+    points: &[(String, f64, f64, String)],
+    approval: ExportApproval,
+) -> Result<GenericScene, SceneError> {
+    check_approval(approval)?;
+    let (mut min_x, mut max_x) = (f64::INFINITY, f64::NEG_INFINITY);
+    let (mut min_y, mut max_y) = (f64::INFINITY, f64::NEG_INFINITY);
+    for (_, x, y, _) in points {
+        if x.is_finite() && y.is_finite() {
+            min_x = min_x.min(*x);
+            max_x = max_x.max(*x);
+            min_y = min_y.min(*y);
+            max_y = max_y.max(*y);
+        }
+    }
+    if !min_x.is_finite() {
+        min_x = 0.0;
+        max_x = 1.0;
+        min_y = 0.0;
+        max_y = 1.0;
+    }
+    let span_x = (max_x - min_x).max(1e-9);
+    let span_y = (max_y - min_y).max(1e-9);
+    let safe_title = xml_escape(title);
+    let mut svg = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 400\" role=\"img\" aria-label=\"{safe_title}\"><title>{safe_title}</title>"
+    );
+    let mut data = Vec::with_capacity(points.len());
+    for (label, x, y, group) in points {
+        if !x.is_finite() || !y.is_finite() {
+            continue;
+        }
+        let sx = 50.0 + ((*x - min_x) / span_x) * 540.0;
+        let sy = 350.0 - ((*y - min_y) / span_y) * 300.0;
+        let safe_label = xml_escape(label);
+        let safe_group = xml_escape(group);
+        let _ = write!(
+            svg,
+            "<circle data-row-key=\"{safe_label}\" data-group=\"{safe_group}\" cx=\"{sx:.2}\" cy=\"{sy:.2}\" r=\"5\" fill=\"#2a9d8f\"><title>{safe_label} ({safe_group})</title></circle>"
+        );
+        data.push(json!({"label": label, "x": x, "y": y, "group": group}));
+    }
+    svg.push_str("</svg>");
+    let vega_lite = json!({
+        "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+        "title": title,
+        "data": {"values": data},
+        "mark": "point",
+        "encoding": {
+            "x": {"field": "x", "type": "quantitative"},
+            "y": {"field": "y", "type": "quantitative"},
+            "color": {"field": "group", "type": "nominal"}
+        }
+    });
+    Ok(wrap_scene("scatter_projection", svg, vega_lite))
+}

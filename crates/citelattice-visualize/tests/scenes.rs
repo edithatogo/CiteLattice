@@ -5,8 +5,8 @@ use citelattice_ingest::ExportApproval;
 use citelattice_network::centrality::UndirectedEdge;
 use citelattice_visualize::SceneError;
 use citelattice_visualize::scenes::{
-    build_bounds_scene, build_heatmap_scene, build_network_scene, build_rpys_scene,
-    build_sankey_scene, build_thematic_map_scene,
+    build_bounds_scene, build_heatmap_scene, build_network_scene, build_ranked_bars_scene,
+    build_rpys_scene, build_sankey_scene, build_scatter_projection_scene, build_thematic_map_scene,
 };
 
 #[test]
@@ -72,4 +72,31 @@ fn all_extended_scenes_render_escaped_and_respect_export_denial() {
     .expect("bounds");
     assert!(s6.svg.contains("h-index"));
     assert_eq!(s6.svg_sha256.len(), 64);
+
+    let s7 = build_ranked_bars_scene(
+        "Top <Terms>",
+        &[("sepsis & shock".into(), 12), ("rural".into(), 7)],
+        ExportApproval::Allowed,
+    )
+    .expect("ranked bars");
+    assert!(s7.svg.contains("sepsis &amp; shock"));
+    assert_eq!(s7.vega_lite["mark"], "bar");
+
+    let s8 = build_scatter_projection_scene(
+        "Projection",
+        &[("w1".into(), 0.2, 0.8, "cluster_a".into())],
+        ExportApproval::Allowed,
+    )
+    .expect("scatter");
+    assert!(s8.svg.contains("data-row-key=\"w1\""));
+    assert_eq!(s8.vega_lite["mark"], "point");
+
+    assert!(matches!(
+        build_ranked_bars_scene("x", &[], ExportApproval::Denied),
+        Err(SceneError::Denied)
+    ));
+    assert!(matches!(
+        build_scatter_projection_scene("x", &[], ExportApproval::Denied),
+        Err(SceneError::Denied)
+    ));
 }

@@ -41,6 +41,7 @@ class ConductorSetupTests(unittest.TestCase):
             "01-scholarly-events",
             "05-dimensions-research-objects",
             "10-parser-fuzzing",
+            "13-pybibx-full-parity",
         ):
             archived = CONDUCTOR / "archive" / archived_name
             self.assertTrue((archived / "index.md").is_file())
