@@ -367,3 +367,594 @@ pub fn build_bounds_scene(
     });
     Ok(wrap_scene("citelattice.bounds.v1", svg, vl))
 }
+
+use std::collections::BTreeSet;
+
+use citelattice_core::contracts::imaging::{
+    EvidenceMark, EvidenceSceneContract, RenderReceiptContract, UncertaintyKind,
+};
+use citelattice_core::contracts::versioning::Revision;
+use citelattice_ingest::{AnnualCount, PublicationSummary, RESULT_SCHEMA};
+
+use crate::{SceneLimits, hash_canonical, revision, sha256, table_revision};
+
+const SAFE_JS_INTEGER: u64 = 9_007_199_254_740_991;
+
+/// Exact membership and conservation digest for one LOD temporal bin.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LodBinMembership {
+    /// Stable bin identifier (for example `bin:2000-2005`).
+    pub bin_id: String,
+    /// First inclusive publication year in this bin.
+    pub start_year: i32,
+    /// Last inclusive publication year in this bin.
+    pub end_year: i32,
+    /// Exact sum of all contributing annual counts.
+    pub total_count: u64,
+    /// Ordered contributing publication years.
+    pub member_years: Vec<i32>,
+    /// Exact annual counts aligned one-to-one with `member_years`.
+    pub member_counts: Vec<u64>,
+    /// Canonical SHA-256 over the bin's year/count membership.
+    pub membership_sha256: String,
+}
+
+/// Typed epistemic uncertainty band anchored to one source row key.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct UncertaintyBand {
+    /// Source row key (publication year as decimal string).
+    pub row_key: String,
+    /// Epistemic source of uncertainty (kept distinct, never merged).
+    pub kind: UncertaintyKind,
+    /// Lower finite bound (`<= point`).
+    pub lower: f64,
+    /// Central point value (`lower <= point <= upper`).
+    pub point: f64,
+    /// Upper finite bound (`>= point`).
+    pub upper: f64,
+    /// Human-readable basis explaining how the interval was derived.
+    pub basis: String,
+}
+
+/// Conservation-verified LOD annual scene with distinct uncertainty layers.
+#[derive(Debug, Clone, Serialize)]
+pub struct LodAnnualScene {
+    /// Evidence-linkage contract with `level_of_detail` and bin `membership` revisions.
+    pub scene: EvidenceSceneContract,
+    /// Contiguous temporal bins conserving every source row and count.
+    pub bins: Vec<LodBinMembership>,
+    /// Validated epistemic uncertainty bands retained separately by kind.
+    pub uncertainty_layers: Vec<UncertaintyBand>,
+    /// Declarative Vega-Lite v5 layered specification.
+    pub vega_lite: Value,
+    /// Self-contained, XML-escaped offline SVG with bin membership metadata.
+    pub svg: String,
+    /// Self-check render receipt for the LOD scene.
+    pub receipt: RenderReceiptContract,
+    /// Exact sum of source annual counts.
+    pub source_total_count: u64,
+    /// Exact sum of bin total counts (guaranteed equal to `source_total_count`).
+    pub bin_total_count: u64,
+}
+
+/// One frame inside a temporally aligned multi-snapshot series.
+#[derive(Debug, Clone, Serialize)]
+pub struct AlignedTemporalFrame {
+    /// Zero-based snapshot index in input order.
+    pub snapshot_index: usize,
+    /// Source input SHA-256 from the underlying summary.
+    pub input_sha256: String,
+    /// Scene contract populated with shared `alignment` and `timeline`.
+    pub scene: EvidenceSceneContract,
+    /// Deterministic `(year, x_px)` coordinate pairs shared across frames.
+    pub year_x_positions: Vec<(i32, usize)>,
+    /// Self-contained static SVG scaled to the shared temporal x-axis and y-ceiling.
+    pub svg: String,
+}
+
+/// Multi-snapshot temporal sequence sharing coordinates and y-scale ceiling.
+#[derive(Debug, Clone, Serialize)]
+pub struct AlignedTemporalSeries {
+    /// Earliest year across all snapshots.
+    pub shared_min_year: i32,
+    /// Latest year across all snapshots.
+    pub shared_max_year: i32,
+    /// Maximum annual count across all snapshots (shared y ceiling).
+    pub shared_max_count: u64,
+    /// Canonical alignment method revision shared by every frame.
+    pub alignment: Revision,
+    /// Ordered scene revisions across all snapshots.
+    pub timeline: Vec<Revision>,
+    /// Rendered frames in input order.
+    pub frames: Vec<AlignedTemporalFrame>,
+}
+
+fn verify_summary_basic(summary: &PublicationSummary) -> Result<u64, SceneError> {
+    if summary.schema_version != RESULT_SCHEMA
+        || summary.input_sha256.len() != 64
+        || !summary
+            .input_sha256
+            .bytes()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+        || summary.undated > summary.record_count
+    {
+        return Err(SceneError::InconsistentTable);
+    }
+    if summary.annual.iter().any(|row| row.count > SAFE_JS_INTEGER) {
+        return Err(SceneError::Precision);
+    }
+    let mut previous = None;
+    let mut total = 0_u128;
+    for row in &summary.annual {
+        if previous.is_some_and(|year| row.year <= year) {
+            return Err(SceneError::InconsistentTable);
+        }
+        previous = Some(row.year);
+        total = total
+            .checked_add(u128::from(row.count))
+            .ok_or(SceneError::InconsistentTable)?;
+    }
+    if total != u128::from(summary.record_count - summary.undated) {
+        return Err(SceneError::InconsistentTable);
+    }
+    u64::try_from(total).map_err(|_| SceneError::Precision)
+}
+
+fn uncertainty_kind_label(kind: &UncertaintyKind) -> &'static str {
+    match kind {
+        UncertaintyKind::Statistical => "statistical",
+        UncertaintyKind::SourceCoverage => "source_coverage",
+        UncertaintyKind::EntityResolution => "entity_resolution",
+        UncertaintyKind::Model => "model",
+        UncertaintyKind::Layout => "layout",
+    }
+}
+
+fn validate_uncertainty_layers(
+    summary: &PublicationSummary,
+    layers: &[UncertaintyBand],
+) -> Result<(), SceneError> {
+    let valid_years: BTreeSet<String> = summary.annual.iter().map(|r| r.year.to_string()).collect();
+    for band in layers {
+        if !band.lower.is_finite()
+            || !band.point.is_finite()
+            || !band.upper.is_finite()
+            || band.lower > band.point
+            || band.point > band.upper
+            || band.basis.trim().is_empty()
+            || !valid_years.contains(&band.row_key)
+        {
+            return Err(SceneError::InconsistentTable);
+        }
+    }
+    Ok(())
+}
+
+/// Build an LOD-binned annual scene with exact membership conservation and distinct uncertainty layers.
+///
+/// # Errors
+/// Rejects denied exports, invalid `max_bins`, inconsistent tables, browser-unsafe
+/// integer counts, malformed uncertainty intervals, and serialization errors.
+#[allow(
+    clippy::cast_precision_loss,
+    clippy::too_many_lines,
+    reason = "counts are validated <= 2^53-1; linear pipeline keeps LOD assembly readable"
+)]
+pub fn build_lod_annual_scene(
+    summary: &PublicationSummary,
+    max_bins: usize,
+    uncertainty_layers: &[UncertaintyBand],
+    approval: ExportApproval,
+) -> Result<LodAnnualScene, SceneError> {
+    check_approval(approval)?;
+    if max_bins == 0 || max_bins > 512 {
+        return Err(SceneError::TooManyMarks);
+    }
+    let source_total_count = verify_summary_basic(summary)?;
+    validate_uncertainty_layers(summary, uncertainty_layers)?;
+
+    let table = table_revision(summary)?;
+    let bin_width = if summary.annual.is_empty() {
+        1
+    } else {
+        summary.annual.len().div_ceil(max_bins)
+    };
+
+    let mut bins = Vec::new();
+    let mut bin_sum = 0_u128;
+    for chunk in summary.annual.chunks(bin_width) {
+        let start_year = chunk[0].year;
+        let end_year = chunk[chunk.len() - 1].year;
+        let mut total_128 = 0_u128;
+        let mut member_years = Vec::with_capacity(chunk.len());
+        let mut member_counts = Vec::with_capacity(chunk.len());
+        for row in chunk {
+            total_128 = total_128
+                .checked_add(u128::from(row.count))
+                .ok_or(SceneError::Precision)?;
+            member_years.push(row.year);
+            member_counts.push(row.count);
+        }
+        let total_count = u64::try_from(total_128).map_err(|_| SceneError::Precision)?;
+        if total_count > SAFE_JS_INTEGER {
+            return Err(SceneError::Precision);
+        }
+        bin_sum = bin_sum
+            .checked_add(total_128)
+            .ok_or(SceneError::Precision)?;
+        let bin_id = format!("bin:{start_year}-{end_year}");
+        let membership_sha256 = hash_canonical(&json!({
+            "bin_id": bin_id,
+            "member_years": member_years,
+            "member_counts": member_counts,
+            "total_count": total_count
+        }))?;
+        bins.push(LodBinMembership {
+            bin_id,
+            start_year,
+            end_year,
+            total_count,
+            member_years,
+            member_counts,
+            membership_sha256,
+        });
+    }
+    let bin_total_count = u64::try_from(bin_sum).map_err(|_| SceneError::Precision)?;
+    if bin_total_count != source_total_count {
+        return Err(SceneError::InconsistentTable);
+    }
+
+    let lod_revision = revision(
+        "citelattice:annual-lod-bins",
+        "1.0.0",
+        hash_canonical(&json!({
+            "max_bins": max_bins,
+            "bin_width": bin_width,
+            "source_total_count": source_total_count,
+            "bin_total_count": bin_total_count,
+            "bins": bins
+        }))?,
+    );
+    let transform = revision(
+        "citelattice:annual-lod-layout",
+        "1.0.0",
+        sha256(b"citelattice annual LOD ceil-balanced binning v1"),
+    );
+
+    let mut marks = Vec::with_capacity(bins.len());
+    for bin in &bins {
+        let row_keys: Vec<String> = bin.member_years.iter().map(ToString::to_string).collect();
+        let row_set: BTreeSet<&str> = row_keys.iter().map(String::as_str).collect();
+        let mut kinds = vec![UncertaintyKind::SourceCoverage];
+        for band in uncertainty_layers {
+            if row_set.contains(band.row_key.as_str()) && !kinds.contains(&band.kind) {
+                kinds.push(band.kind.clone());
+            }
+        }
+        let membership_rev = revision(&bin.bin_id, "1.0.0", bin.membership_sha256.clone());
+        marks.push(EvidenceMark {
+            id: bin.bin_id.clone(),
+            table: table.clone(),
+            row_keys,
+            membership: Some(membership_rev),
+            transform: transform.clone(),
+            value: Some(bin.total_count as f64),
+            uncertainty: kinds,
+        });
+    }
+
+    let policy = revision(
+        "citelattice:caller-declared-export-approval",
+        "1.0.0",
+        sha256(b"caller declares allowed; not independently verified"),
+    );
+    let scene_revision = revision(
+        "citelattice:annual-lod-scene",
+        "1.0.0",
+        hash_canonical(&json!({
+            "table": table,
+            "level_of_detail": lod_revision,
+            "marks": marks,
+            "uncertainty_layers": uncertainty_layers
+        }))?,
+    );
+    let scene = EvidenceSceneContract {
+        scene: scene_revision.clone(),
+        grammar: "citelattice.annual-lod.v1".to_owned(),
+        tables: vec![table.clone()],
+        marks,
+        timeline: Vec::new(),
+        alignment: None,
+        level_of_detail: Some(lod_revision),
+        accessible_data: table,
+        disclosure_policy: policy,
+    };
+
+    let largest = bins.iter().map(|b| b.total_count).max().unwrap_or(1).max(1);
+    let width = 640_usize.max(80 + bins.len() * 52);
+    let mut svg = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} 400\" role=\"img\" aria-label=\"LOD annual publication counts\"><title>LOD Annual Publication Counts</title>"
+    );
+    for (idx, bin) in bins.iter().enumerate() {
+        let x = 30 + idx * 52;
+        let height = u64::try_from(u128::from(bin.total_count) * 280 / u128::from(largest))
+            .map_err(|_| SceneError::Encoding)?;
+        let y = 330_u64.saturating_sub(height);
+        let member_attr = bin
+            .member_years
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(",");
+        let _ = write!(
+            svg,
+            "<rect data-bin-id=\"{}\" data-member-years=\"{}\" x=\"{x}\" y=\"{y}\" width=\"38\" height=\"{height}\" fill=\"#3b5b7d\"/><text x=\"{x}\" y=\"350\" font-size=\"8\">{}-{}</text><text x=\"{x}\" y=\"{}\" font-size=\"9\">{}</text>",
+            xml_escape(&bin.bin_id),
+            xml_escape(&member_attr),
+            bin.start_year,
+            bin.end_year,
+            y.saturating_sub(5),
+            bin.total_count
+        );
+    }
+    svg.push_str("</svg>");
+
+    let mut layers = vec![json!({
+        "name": "lod_bars",
+        "data": {
+            "values": bins.iter().map(|b| json!({
+                "bin_id": b.bin_id,
+                "start_year": b.start_year,
+                "end_year": b.end_year,
+                "total_count": b.total_count,
+                "membership_sha256": b.membership_sha256
+            })).collect::<Vec<_>>()
+        },
+        "mark": "bar",
+        "encoding": {
+            "x": {"field": "bin_id", "type": "ordinal"},
+            "y": {"field": "total_count", "type": "quantitative"}
+        }
+    })];
+
+    let mut distinct_kinds: Vec<&str> = Vec::new();
+    for band in uncertainty_layers {
+        let label = uncertainty_kind_label(&band.kind);
+        if !distinct_kinds.contains(&label) {
+            distinct_kinds.push(label);
+        }
+    }
+    for label in distinct_kinds {
+        let values: Vec<Value> = uncertainty_layers
+            .iter()
+            .filter(|b| uncertainty_kind_label(&b.kind) == label)
+            .map(|b| {
+                json!({
+                    "row_key": b.row_key,
+                    "kind": label,
+                    "lower": b.lower,
+                    "point": b.point,
+                    "upper": b.upper,
+                    "basis": b.basis
+                })
+            })
+            .collect();
+        layers.push(json!({
+            "name": format!("uncertainty_{label}"),
+            "data": {"values": values},
+            "mark": "rule",
+            "encoding": {
+                "x": {"field": "row_key", "type": "ordinal"},
+                "y": {"field": "lower", "type": "quantitative"},
+                "y2": {"field": "upper"}
+            }
+        }));
+    }
+
+    let vega_lite = json!({
+        "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+        "description": "LOD-binned annual publication counts with distinct epistemic uncertainty layers.",
+        "layer": layers,
+        "usermeta": {
+            "source_total_count": source_total_count,
+            "bin_total_count": bin_total_count,
+            "scene_sha256": scene_revision.sha256
+        }
+    });
+
+    let receipt = RenderReceiptContract {
+        scene: scene_revision,
+        renderer: revision(
+            "citelattice:static-svg-lod-bars",
+            "1.0.0",
+            sha256(b"citelattice no-network static LOD SVG rendering v1"),
+        ),
+        output: revision("annual-lod.svg", "1.0.0", sha256(svg.as_bytes())),
+        reproducibility: "deterministic-integer-lod-v1; self-check only".to_owned(),
+        geometry_check: revision(
+            "citelattice:annual-lod-conservation-selfcheck",
+            "1.0.0",
+            hash_canonical(&bins)?,
+        ),
+        disclosure_check: revision(
+            "citelattice:annual-lod-numeric-only-selfcheck",
+            "1.0.0",
+            sha256(b"numeric labels and membership digests only; caller export approval"),
+        ),
+    };
+
+    Ok(LodAnnualScene {
+        scene,
+        bins,
+        uncertainty_layers: uncertainty_layers.to_vec(),
+        vega_lite,
+        svg,
+        receipt,
+        source_total_count,
+        bin_total_count,
+    })
+}
+
+/// Build temporally aligned annual frames sharing x-axis slots and y-axis ceiling.
+///
+/// # Errors
+/// Rejects denied exports, empty snapshot lists, inconsistent or browser-unsafe
+/// tables, or spans exceeding `limits.max_bars.min(512)` distinct x slots.
+#[allow(
+    clippy::cast_precision_loss,
+    clippy::too_many_lines,
+    reason = "counts are validated <= 2^53-1; linear pipeline keeps alignment assembly readable"
+)]
+pub fn build_aligned_temporal_series(
+    snapshots: &[&PublicationSummary],
+    approval: ExportApproval,
+    limits: SceneLimits,
+) -> Result<AlignedTemporalSeries, SceneError> {
+    check_approval(approval)?;
+    if snapshots.is_empty() {
+        return Err(SceneError::InconsistentTable);
+    }
+    let mut min_year: Option<i32> = None;
+    let mut max_year: Option<i32> = None;
+    let mut shared_max_count = 0_u64;
+    for snap in snapshots {
+        verify_summary_basic(snap)?;
+        for row in &snap.annual {
+            min_year = Some(min_year.map_or(row.year, |m| m.min(row.year)));
+            max_year = Some(max_year.map_or(row.year, |m| m.max(row.year)));
+            shared_max_count = shared_max_count.max(row.count);
+        }
+    }
+    let (Some(shared_min_year), Some(shared_max_year)) = (min_year, max_year) else {
+        return Err(SceneError::InconsistentTable);
+    };
+    let span = i64::from(shared_max_year) - i64::from(shared_min_year) + 1;
+    let max_slots = i64::try_from(limits.max_bars.min(512)).unwrap_or(512);
+    if span <= 0 || span > max_slots {
+        return Err(SceneError::TooManyMarks);
+    }
+    let span_usize = usize::try_from(span).map_err(|_| SceneError::TooManyMarks)?;
+    let width = 640_usize.max(80 + span_usize * 37);
+    let y_ceiling = shared_max_count.max(1);
+
+    let alignment = revision(
+        "citelattice:shared-temporal-axis",
+        "1.0.0",
+        hash_canonical(&json!({
+            "shared_min_year": shared_min_year,
+            "shared_max_year": shared_max_year,
+            "shared_max_count": shared_max_count,
+            "x_step_px": 37,
+            "snapshot_count": snapshots.len()
+        }))?,
+    );
+    let transform = revision(
+        "citelattice:aligned-annual-bar-layout",
+        "1.0.0",
+        sha256(b"citelattice aligned annual bar layout v1: shared x/y axes"),
+    );
+    let policy = revision(
+        "citelattice:caller-declared-export-approval",
+        "1.0.0",
+        sha256(b"caller declares allowed; not independently verified"),
+    );
+
+    let mut timeline = Vec::with_capacity(snapshots.len());
+    let mut partial = Vec::with_capacity(snapshots.len());
+    for (idx, snap) in snapshots.iter().enumerate() {
+        let table = table_revision(snap)?;
+        let marks: Vec<EvidenceMark> = snap
+            .annual
+            .iter()
+            .map(|row| EvidenceMark {
+                id: format!("frame:{idx}:year:{}", row.year),
+                table: table.clone(),
+                row_keys: vec![row.year.to_string()],
+                membership: None,
+                transform: transform.clone(),
+                value: Some(row.count as f64),
+                uncertainty: vec![UncertaintyKind::SourceCoverage],
+            })
+            .collect();
+        let scene_rev = revision(
+            &format!("citelattice:aligned-frame:{idx}"),
+            "1.0.0",
+            hash_canonical(&json!({
+                "frame": idx,
+                "table": table,
+                "alignment": alignment,
+                "marks": marks
+            }))?,
+        );
+        timeline.push(scene_rev.clone());
+        partial.push((
+            idx,
+            snap.input_sha256.clone(),
+            table,
+            marks,
+            scene_rev,
+            &snap.annual,
+        ));
+    }
+
+    let mut frames = Vec::with_capacity(partial.len());
+    for (idx, input_sha256, table, marks, scene_rev, annual) in partial {
+        let (year_x_positions, svg) =
+            render_aligned_svg(annual, shared_min_year, width, y_ceiling)?;
+        let scene = EvidenceSceneContract {
+            scene: scene_rev,
+            grammar: "citelattice.aligned-annual.v1".to_owned(),
+            tables: vec![table.clone()],
+            marks,
+            timeline: timeline.clone(),
+            alignment: Some(alignment.clone()),
+            level_of_detail: None,
+            accessible_data: table,
+            disclosure_policy: policy.clone(),
+        };
+        frames.push(AlignedTemporalFrame {
+            snapshot_index: idx,
+            input_sha256,
+            scene,
+            year_x_positions,
+            svg,
+        });
+    }
+
+    Ok(AlignedTemporalSeries {
+        shared_min_year,
+        shared_max_year,
+        shared_max_count,
+        alignment,
+        timeline,
+        frames,
+    })
+}
+
+fn render_aligned_svg(
+    annual: &[AnnualCount],
+    shared_min_year: i32,
+    width: usize,
+    y_ceiling: u64,
+) -> Result<(Vec<(i32, usize)>, String), SceneError> {
+    let mut svg = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} 400\" role=\"img\" aria-label=\"Aligned annual publication counts\"><title>Aligned Annual Publication Counts</title>"
+    );
+    let mut positions = Vec::with_capacity(annual.len());
+    for row in annual {
+        let offset = usize::try_from(i64::from(row.year) - i64::from(shared_min_year))
+            .map_err(|_| SceneError::Encoding)?;
+        let x = 30 + offset * 37;
+        let height = u64::try_from(u128::from(row.count) * 280 / u128::from(y_ceiling))
+            .map_err(|_| SceneError::Encoding)?;
+        let y = 330_u64.saturating_sub(height);
+        let _ = write!(
+            svg,
+            "<rect data-row-key=\"{}\" x=\"{x}\" y=\"{y}\" width=\"26\" height=\"{height}\" fill=\"#465f82\"/>",
+            row.year
+        );
+        positions.push((row.year, x));
+    }
+    svg.push_str("</svg>");
+    Ok((positions, svg))
+}
