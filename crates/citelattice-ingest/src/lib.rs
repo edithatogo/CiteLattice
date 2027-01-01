@@ -8,6 +8,7 @@ pub mod checkpoint;
 pub mod corpus;
 pub mod events;
 pub mod formats;
+pub mod lifecycle;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;

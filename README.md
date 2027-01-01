@@ -64,4 +64,4 @@ a prespecified, held-out comparative result and scoped independent reproduction.
 
 ## Proposed scholarly change-event consumer
 
-`citelattice-ingest::events` implements a bounded, single-epoch, in-memory consumer for proposed `org.scholarly.stream/1.0.0-design.2` envelopes, with canonical payload digests, revision/sequence validation, privacy-minimised state and correction/deletion semantics. It is **not** a qualified live Searchright producer connection, durable event spool, full CSL validator or established scientific-method comparison. See [Track 01](conductor/tracks/01-scholarly-events/spec.md).
+`citelattice-ingest::{events,checkpoint,formats,lifecycle}` implements a bounded consumer for `org.scholarly.stream/1.0.0-design.2` envelopes (canonical digests, sequence/revision checks, privacy-minimised snapshots, correction/deletion tombstones), atomic `DurableEventSpool` checkpoints, BibTeX/RIS/WoS format adapters with loss receipts, and epoch rollover/revision history/dependency invalidation. See [Track 01 (archived)](conductor/archive/01-scholarly-events/spec.md).

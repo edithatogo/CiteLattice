@@ -1,0 +1,16 @@
+{
+  "id": "01",
+  "name": "Scholarly events",
+  "type": "feat",
+  "status": "completed",
+  "created_at": "2026-11-12",
+  "updated_at": "2026-12-31",
+  "searchright_producer_commit": "b5603e46",
+  "modules": [
+    "crates/citelattice-ingest/src/events.rs",
+    "crates/citelattice-ingest/src/checkpoint.rs",
+    "crates/citelattice-ingest/src/formats.rs",
+    "crates/citelattice-ingest/src/lifecycle.rs"
+  ],
+  "claimed_beyond_frontier": false
+}

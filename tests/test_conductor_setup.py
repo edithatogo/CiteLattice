@@ -36,14 +36,15 @@ class ConductorSetupTests(unittest.TestCase):
             r"^- \[[ x~]\] \*\*Track:.*?\]\((tracks/[^)]+/index\.md)\)",
             registry, flags=re.MULTILINE)
         self.assertEqual(len(links), len(set(links)))
-        archived = CONDUCTOR / "archive" / "00-bibx-migration"
-        self.assertTrue((archived / "index.md").is_file())
-        self.assertTrue((archived / "spec.md").is_file())
-        self.assertRegex((archived / "plan.md").read_text(encoding="utf-8"),
-                         r"\[[ x~]\]")
-        for track in ("01", "07", "12"):
+        for archived_name in ("00-bibx-migration", "01-scholarly-events"):
+            archived = CONDUCTOR / "archive" / archived_name
+            self.assertTrue((archived / "index.md").is_file())
+            self.assertTrue((archived / "spec.md").is_file())
+            self.assertRegex((archived / "plan.md").read_text(encoding="utf-8"),
+                             r"\[[ x~]\]")
+        for track in ("07", "12"):
             self.assertRegex(registry, rf"(?m)^- \[[~x]\] \*\*Track: {track} —")
-        self.assertGreaterEqual(len(links), 3)
+        self.assertGreaterEqual(len(links), 2)
         for relative in links:
             with self.subTest(track=relative):
                 track = (CONDUCTOR / relative).parent
