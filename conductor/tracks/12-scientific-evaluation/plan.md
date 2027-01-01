@@ -16,10 +16,10 @@ calculation/result/render fingerprints, and a bounded NDJSON CLI.
 - [x] Author actual Rust contracts, validation, h/g/i10/total kernels, identities,
       bounded I/O and CLI, with tests for edge cases and failures.
 - [x] Specify request/result schemas, precise method conventions and examples.
-- [ ] Observe Rust RED/GREEN, rustfmt, Clippy, tests and doctests.
-- [ ] Resolve and commit a trusted Cargo.lock and qualify dependencies.
+- [x] Observe Rust RED/GREEN, rustfmt, Clippy, tests and doctests.
+- [x] Resolve and commit a trusted Cargo.lock and qualify dependencies.
 - [x] Prior citation analysis/ingest/export source is now present on main.
-- [ ] Verify the complete current native CI and match any compiler/test evidence
+- [x] Verify the complete current native CI and match any compiler/test evidence
       to the exact main commit. A committed source path alone is not qualification.
 
 ## Execution commands
@@ -99,3 +99,21 @@ are historical snapshots rather than new automatic completion claims.
 ## Reconciled current status (2026-11-12)
 
 Scoped native compilation, formatting, Clippy and workspace tests passed in PRs #10–#13; these facts are recorded with exact heads and merged commits. Original RED/GREEN per-method observations and full independent scientific validation are **not** inferred from a passing workspace suite. E06's in-memory event consumer is merged but not a durable producer/consumer transport; E09's transactional and imaging slices are merged but do not establish PDF output, semantic cross-renderer equivalence or frontier superiority.
+
+## Reconciled evaluation receipt (2026-12-31)
+
+At `main` @ `57a2ff5680a9e221a712c7756aaa9a37dbf33ce5`:
+
+- **Hosted CI (all `success`):** `Contracts and Rust core` (`52894297725`),
+  `Coverage` (`52894297484`), `CodeQL` (`52894297723`), `Privacy and secrets`
+  (`52894297478`), `FAIR research software assessment` (`52894297726`), and
+  `Merge conflict reconciliation` (`52894298048` push, `52894561318` `workflow_run`).
+- **Scoped verification artifacts:** `E01–E12`, `R01–R02`, and `R04` verified
+  within declared scopes; audited `Cargo.lock` recorded in
+  `verification/dependency-review.json`; RO-Crate manifest in
+  `research/replication/ro-crate-metadata.json`; claim boundaries in
+  `release/capability-evidence.json` (`claimed_beyond_frontier: false`).
+- **External gate (kept `[~]`):** `R03` human perception study remains
+  externally gated pending HREC/IRB approval and participant recruitment
+  (`research/imaging/hrec-ethics-and-preregistration-package.md`). No human
+  data are fabricated or inferred.
