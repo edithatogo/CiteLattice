@@ -1,9 +1,14 @@
 {
   "id": "12",
   "name": "Scientific evaluation and measured advances",
-  "state": "specified_with_initial_source_increment",
-  "implementation_state": "source_authored_native_unverified",
-  "evidence_state": "local_python_reference_and_schema_checks_only",
+  "state": "verified_scoped_r03_human_study_pending",
+  "implementation_state": "native_ci_and_scoped_evaluation_verified",
+  "evidence_state": "hosted_ci_3way_comparators_s2and_empirical_r04_and_rocrate_verified",
+  "verified_main_head": "57a2ff5680a9e221a712c7756aaa9a37dbf33ce5",
+  "claimed_beyond_frontier": false,
+  "external_gates": [
+    "R03 human perception study recruitment (HREC/OSF package ready)"
+  ],
   "canonical_tasks": "../../evaluation-programme.json",
   "scope": [
     "E01",
@@ -23,5 +28,5 @@
     "R03",
     "R04"
   ],
-  "remote_applied": false
+  "remote_applied": true
 }
