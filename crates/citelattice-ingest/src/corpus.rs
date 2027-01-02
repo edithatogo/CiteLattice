@@ -519,3 +519,81 @@ pub fn parse_searchright_jsonl<R: BufRead>(
         loss_receipts: Vec::new(),
     })
 }
+
+/// Export unified [`CorpusRecord`] entries as deterministic standard CSL-JSON bytes.
+///
+/// Missing optional fields are omitted rather than fabricated. `type` defaults to
+/// `"article"` only when `document_type` is absent, satisfying the CSL-JSON minimum
+/// required by `sourceright`, `searchright`, Zotero, and Pandoc.
+///
+/// # Errors
+/// Returns [`CorpusError::InvalidIdentifier`] for blank IDs or [`CorpusError::Malformed`]
+/// if JSON serialization fails.
+pub fn export_csl_json(records: &[CorpusRecord]) -> Result<Vec<u8>, CorpusError> {
+    let mut items = Vec::with_capacity(records.len());
+    for (idx, r) in records.iter().enumerate() {
+        if r.id.trim().is_empty() {
+            return Err(CorpusError::InvalidIdentifier(idx + 1));
+        }
+        let mut obj = serde_json::Map::new();
+        obj.insert("id".to_owned(), Value::String(r.id.clone()));
+        obj.insert(
+            "type".to_owned(),
+            Value::String(
+                r.document_type
+                    .as_deref()
+                    .and_then(nonblank)
+                    .unwrap_or_else(|| "article".to_owned()),
+            ),
+        );
+        if let Some(title) = r.title.as_deref().and_then(nonblank) {
+            obj.insert("title".to_owned(), Value::String(title));
+        }
+        if let Some(doi) = r.doi.as_deref().and_then(clean_doi) {
+            obj.insert("DOI".to_owned(), Value::String(doi));
+        }
+        if let Some(journal) = r.journal.as_deref().and_then(nonblank) {
+            obj.insert("container-title".to_owned(), Value::String(journal));
+        }
+        if let Some(lang) = r.language.as_deref().and_then(nonblank) {
+            obj.insert("language".to_owned(), Value::String(lang));
+        }
+        if let Some(year) = r.publication_year {
+            obj.insert(
+                "issued".to_owned(),
+                serde_json::json!({ "date-parts": [[year]] }),
+            );
+        }
+        if !r.authors.is_empty() {
+            let authors: Vec<Value> = r
+                .authors
+                .iter()
+                .filter_map(|a| nonblank(a))
+                .map(|a| {
+                    if let Some((family, given)) = a.split_once(',') {
+                        let f = family.trim();
+                        let g = given.trim();
+                        if !f.is_empty() && !g.is_empty() {
+                            return serde_json::json!({ "family": f, "given": g });
+                        }
+                    }
+                    serde_json::json!({ "literal": a })
+                })
+                .collect();
+            if !authors.is_empty() {
+                obj.insert("author".to_owned(), Value::Array(authors));
+            }
+        }
+        if !r.keywords.is_empty() {
+            obj.insert("keyword".to_owned(), Value::String(r.keywords.join("; ")));
+        }
+        if let Some(abs) = r.abstract_text.as_deref().and_then(nonblank) {
+            obj.insert("abstract".to_owned(), Value::String(abs));
+        }
+        if let Some(cites) = r.citation_count {
+            obj.insert("cited-by-count".to_owned(), Value::from(cites));
+        }
+        items.push(Value::Object(obj));
+    }
+    serde_json::to_vec_pretty(&Value::Array(items)).map_err(|_| CorpusError::Malformed(0))
+}

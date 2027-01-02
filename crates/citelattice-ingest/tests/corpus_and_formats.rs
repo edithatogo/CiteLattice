@@ -2,7 +2,7 @@
 use std::io::Cursor;
 
 use citelattice_ingest::corpus::{
-    CorpusError, CorpusLimits, parse_csl_json, parse_searchright_jsonl,
+    CorpusError, CorpusLimits, export_csl_json, parse_csl_json, parse_searchright_jsonl,
     parse_searchright_pybibx_json,
 };
 use citelattice_ingest::formats::{parse_bibtex, parse_ris, parse_wos_tagged};
@@ -128,4 +128,45 @@ fn parses_bibtex_ris_and_wos_tagged_with_loss_receipts() {
     assert_eq!(wr.funding[0].grant_id.as_deref(), Some("APP123456"));
     assert_eq!(wr.countries, vec!["Australia"]);
     assert!(wc.loss_receipts.iter().any(|l| l.field == "Z9"));
+}
+
+#[test]
+fn exports_standard_csl_json_roundtrip() {
+    let raw = br#"[
+        {
+            "id": "w1",
+            "title": "Rural Health Systems",
+            "type": "article-journal",
+            "language": "en",
+            "container-title": "Aust J Rural Health",
+            "DOI": "https://doi.org/10.1234/ABC.1",
+            "author": [{"family": "Smith", "given": "Ada"}, {"literal": "CHHHS Group"}],
+            "issued": {"date-parts": [[2024]]},
+            "keyword": "health; equity",
+            "cited-by-count": 14
+        }
+    ]"#;
+    let ingested = parse_csl_json(raw, CorpusLimits::default()).expect("ingest csl");
+    let exported = export_csl_json(&ingested.records).expect("export csl");
+    let val: serde_json::Value = serde_json::from_slice(&exported).expect("valid json");
+    let arr = val.as_array().expect("csl array");
+    assert_eq!(arr.len(), 1);
+    assert_eq!(arr[0]["id"].as_str(), Some("w1"));
+    assert_eq!(arr[0]["type"].as_str(), Some("article-journal"));
+    assert_eq!(arr[0]["DOI"].as_str(), Some("10.1234/abc.1"));
+
+    let reingested = parse_csl_json(&exported, CorpusLimits::default()).expect("reingest csl");
+    assert_eq!(reingested.records.len(), 1);
+    assert_eq!(reingested.records[0].id, "w1");
+    assert_eq!(
+        reingested.records[0].title.as_deref(),
+        Some("Rural Health Systems")
+    );
+    assert_eq!(reingested.records[0].publication_year, Some(2024));
+    assert_eq!(
+        reingested.records[0].authors,
+        vec!["Smith, Ada", "CHHHS Group"]
+    );
+    assert_eq!(reingested.records[0].keywords, vec!["health", "equity"]);
+    assert_eq!(reingested.records[0].citation_count, Some(14));
 }
