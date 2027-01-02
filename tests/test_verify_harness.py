@@ -79,6 +79,7 @@ class VerifyHarnessTests(unittest.TestCase):
         found_refs = 0
         for wf in sorted((ROOT / ".github/workflows").glob("*.yml")):
             text = wf.read_text(encoding="utf-8")
+            self.assertNotIn("step-security/harden-runner", text, wf.name)
             for match in STANDARDS_REF_RE.findall(text):
                 found_refs += 1
                 self.assertEqual(match, rev, f"{wf.name} uses drifted pin {match}")
