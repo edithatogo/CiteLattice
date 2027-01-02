@@ -17,8 +17,7 @@
 | [`edithatogo/sourceright`](https://github.com/edithatogo/sourceright) | Citation-string parsing and reference integrity verification. |
 | [`edithatogo/citeweft`](https://github.com/edithatogo/citeweft) | Abstract and full-text document extraction. |
 | **`edithatogo/CiteLattice`** *(canonical)* | Absorbs `sciprocessor` and the analytical, network, temporal-dynamics, visualization, and reproducible-export `pybibx` workflows. |
-| [`edithatogo/careops`](https://github.com/edithatogo/careops) | Applied CHHHS Power Platform RIMS consumer (`modules/careops-rims/`). |
-| `edithatogo/chhhs-bibliometrics` *(private)* | Applied non-Power-Platform `Searchright -> CiteLattice` institutional bibliometry workflows and standalone Research Intelligence Observatory. |
+| Downstream institutional consumers (external) | Applied institutional RIMS, bibliometry, and reporting workflows consuming the public `Searchright -> CiteLattice` contracts. |
 
 ## `sciprocessor` capability absorption
 

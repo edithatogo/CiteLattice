@@ -17,7 +17,7 @@ fn parses_csl_json_with_loss_receipts_and_doi_normalization() {
             "language": "en",
             "container-title": "Aust J Rural Health",
             "DOI": "https://doi.org/10.1234/ABC.1",
-            "author": [{"family": "Smith", "given": "Ada"}, {"literal": "CHHHS Group"}],
+            "author": [{"family": "Smith", "given": "Ada"}, {"literal": "Regional Research Group"}],
             "issued": {"date-parts": [[2024, 5]]},
             "keyword": "health; equity",
             "references": ["10.5555/ref1"],
@@ -31,7 +31,7 @@ fn parses_csl_json_with_loss_receipts_and_doi_normalization() {
     assert_eq!(r.id, "w1");
     assert_eq!(r.publication_year, Some(2024));
     assert_eq!(r.doi.as_deref(), Some("10.1234/abc.1"));
-    assert_eq!(r.authors, vec!["Smith, Ada", "CHHHS Group"]);
+    assert_eq!(r.authors, vec!["Smith, Ada", "Regional Research Group"]);
     assert_eq!(r.keywords, vec!["health", "equity"]);
     assert_eq!(r.citation_count, Some(14));
     assert_eq!(corpus.loss_receipts.len(), 1);
@@ -64,7 +64,7 @@ fn parses_searchright_pybibx_neutral_and_jsonl() {
                 "source": "Scientometrics",
                 "doi": "doi:10.9999/sr1",
                 "authors": ["Lin, A."],
-                "affiliations": ["Cairns Hospital"],
+                "affiliations": ["Regional General Hospital"],
                 "countries": ["Australia"],
                 "keywords": ["bibliometrics"],
                 "references": ["10.1111/r1"],
@@ -117,7 +117,7 @@ fn parses_bibtex_ris_and_wos_tagged_with_loss_receipts() {
     assert_eq!(rc.records[0].publication_year, Some(2021));
     assert!(rc.loss_receipts.iter().any(|l| l.field == "XX"));
 
-    let wos = b"FN Clarivate\nVR 1.0\nPT J\nAU Smith, A\nTI Clinical Outcomes\nSO BMJ Open\nPY 2020\nDI 10.3000/wos1\nDE care; quality\nID health\nCR Doe J, 2018, DOI 10.4000/ref1\nTC 19\nFU NHMRC [APP123456]\nC1 Cairns Hospital, Australia.\nLA English\nDT Article\nUT WOS:0001\nZ9 21\nER\nEF\n";
+    let wos = b"FN Clarivate\nVR 1.0\nPT J\nAU Smith, A\nTI Clinical Outcomes\nSO BMJ Open\nPY 2020\nDI 10.3000/wos1\nDE care; quality\nID health\nCR Doe J, 2018, DOI 10.4000/ref1\nTC 19\nFU NHMRC [APP123456]\nC1 Regional General Hospital, Australia.\nLA English\nDT Article\nUT WOS:0001\nZ9 21\nER\nEF\n";
     let wc = parse_wos_tagged(wos, CorpusLimits::default()).expect("wos");
     assert_eq!(wc.records.len(), 1);
     let wr = &wc.records[0];
@@ -140,7 +140,7 @@ fn exports_standard_csl_json_roundtrip() {
             "language": "en",
             "container-title": "Aust J Rural Health",
             "DOI": "https://doi.org/10.1234/ABC.1",
-            "author": [{"family": "Smith", "given": "Ada"}, {"literal": "CHHHS Group"}],
+            "author": [{"family": "Smith", "given": "Ada"}, {"literal": "Regional Research Group"}],
             "issued": {"date-parts": [[2024]]},
             "keyword": "health; equity",
             "cited-by-count": 14
@@ -165,7 +165,7 @@ fn exports_standard_csl_json_roundtrip() {
     assert_eq!(reingested.records[0].publication_year, Some(2024));
     assert_eq!(
         reingested.records[0].authors,
-        vec!["Smith, Ada", "CHHHS Group"]
+        vec!["Smith, Ada", "Regional Research Group"]
     );
     assert_eq!(reingested.records[0].keywords, vec!["health", "equity"]);
     assert_eq!(reingested.records[0].citation_count, Some(14));

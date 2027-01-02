@@ -104,7 +104,7 @@ fn all_extended_scenes_render_escaped_and_respect_export_denial() {
     let s9 = build_three_fields_sankey_scene(
         "Three Fields",
         &[ThreeFieldFlow {
-            left: "CHHHS & JCU".into(),
+            left: "Alpha & Beta".into(),
             middle: "sepsis".into(),
             right: "Lancet".into(),
             weight: 4,
@@ -112,7 +112,7 @@ fn all_extended_scenes_render_escaped_and_respect_export_denial() {
         ExportApproval::Allowed,
     )
     .expect("three fields sankey");
-    assert!(s9.svg.contains("CHHHS &amp; JCU"));
+    assert!(s9.svg.contains("Alpha &amp; Beta"));
     assert_eq!(s9.vega_lite["data"]["values"][0]["weight"], 4);
     assert!(matches!(
         build_three_fields_sankey_scene("x", &[], ExportApproval::Denied),

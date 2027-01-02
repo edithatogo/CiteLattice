@@ -14,7 +14,7 @@ fn sample_records() -> Vec<CorpusRecord> {
     vec![
         CorpusRecord {
             id: "w1".to_owned(),
-            title: Some("Tropical sepsis triage in Cairns".to_owned()),
+            title: Some("Tropical sepsis triage in regional clinics".to_owned()),
             publication_year: Some(2020),
             authors: vec!["Alice".to_owned()],
             countries: vec!["Australia".to_owned()],

@@ -22,7 +22,7 @@ fn sample_corpus() -> Vec<CorpusRecord> {
     vec![
         CorpusRecord {
             id: "w1".to_owned(),
-            title: Some("Tropical sepsis care in Cairns".to_owned()),
+            title: Some("Tropical sepsis care in regional clinics".to_owned()),
             abstract_text: Some(
                 "Tropical sepsis causes high ICU demand. Rapid triage improves survival outcomes. Regional protocols support remote clinics."
                     .to_owned(),

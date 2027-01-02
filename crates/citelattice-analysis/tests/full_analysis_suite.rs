@@ -25,7 +25,7 @@ fn sample_corpus() -> Vec<CorpusRecord> {
             journal: Some("BMJ Open".into()),
             doi: Some("10.1000/p1".into()),
             authors: vec!["Smith, Ada".into(), "Lee, Bob".into()],
-            affiliations: vec!["Cairns Hospital".into()],
+            affiliations: vec!["Regional General Hospital".into()],
             countries: vec!["Australia".into(), "NZ".into()],
             keywords: vec!["telehealth".into(), "rural".into()],
             references: vec!["r0".into()],
