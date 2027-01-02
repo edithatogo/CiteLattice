@@ -111,16 +111,7 @@ pub fn clean_doi(raw: &str) -> Option<String> {
     Some(stripped.to_owned())
 }
 
-/// Exact normalized Levenshtein similarity in `[0.0, 1.0]` (case-insensitive, trimmed).
-#[must_use]
-#[allow(clippy::cast_precision_loss)]
-pub fn string_similarity(a: &str, b: &str) -> f64 {
-    let ca: Vec<char> = a.trim().to_ascii_lowercase().chars().collect();
-    let cb: Vec<char> = b.trim().to_ascii_lowercase().chars().collect();
-    let max_len = ca.len().max(cb.len());
-    if max_len == 0 {
-        return 1.0;
-    }
+fn levenshtein_chars(ca: &[char], cb: &[char]) -> usize {
     let mut prev: Vec<usize> = (0..=cb.len()).collect();
     let mut curr = vec![0_usize; cb.len() + 1];
     for (i, &ch_a) in ca.iter().enumerate() {
@@ -131,7 +122,20 @@ pub fn string_similarity(a: &str, b: &str) -> f64 {
         }
         std::mem::swap(&mut prev, &mut curr);
     }
-    1.0 - (prev[cb.len()] as f64 / max_len as f64)
+    prev[cb.len()]
+}
+
+/// Exact normalized Levenshtein similarity in `[0.0, 1.0]` (case-insensitive, trimmed).
+#[must_use]
+#[allow(clippy::cast_precision_loss)]
+pub fn string_similarity(a: &str, b: &str) -> f64 {
+    let ca: Vec<char> = a.trim().to_ascii_lowercase().chars().collect();
+    let cb: Vec<char> = b.trim().to_ascii_lowercase().chars().collect();
+    let max_len = ca.len().max(cb.len());
+    if max_len == 0 {
+        return 1.0;
+    }
+    1.0 - (levenshtein_chars(&ca, &cb) as f64 / max_len as f64)
 }
 
 fn lower_set(items: &[String]) -> BTreeSet<String> {
@@ -263,10 +267,27 @@ pub fn suggest_entity_merges(
     ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
     ranked.truncate(MAX_SUGGEST_ENTITIES);
 
+    // Pre-collect normalized chars once per entity and skip pairs whose length gap cannot meet cutoff.
+    let chars: Vec<Vec<char>> = ranked
+        .iter()
+        .map(|(s, _)| s.trim().to_ascii_lowercase().chars().collect())
+        .collect();
     let mut out = Vec::new();
     for (i, (canon, canon_c)) in ranked.iter().enumerate() {
-        for (variant, var_c) in ranked.iter().skip(i + 1) {
-            let sim = string_similarity(canon, variant);
+        let ca = &chars[i];
+        for (j, (variant, var_c)) in ranked.iter().enumerate().skip(i + 1) {
+            let cb = &chars[j];
+            let max_len = ca.len().max(cb.len());
+            if max_len == 0 {
+                continue;
+            }
+            let min_dist = ca.len().abs_diff(cb.len());
+            #[allow(clippy::cast_precision_loss)]
+            if 1.0 - (min_dist as f64 / max_len as f64) < cutoff {
+                continue;
+            }
+            #[allow(clippy::cast_precision_loss)]
+            let sim = 1.0 - (levenshtein_chars(ca, cb) as f64 / max_len as f64);
             if sim >= cutoff {
                 out.push(EntityMergeSuggestion {
                     canonical: canon.clone(),
