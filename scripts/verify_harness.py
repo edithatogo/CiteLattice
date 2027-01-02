@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-command CiteLattice verification harness with machine-readable JSON receipt.
 
-Conforms to edithatogo/repository-standards continuous-conformance-standard.md.
+Conforms to edithatogo/repository-standards schemas/verification-receipt.schema.json.
 Pure Python standard library only. Never modifies tracked repository files.
 """
 from __future__ import annotations
@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import platform
 import subprocess
 import sys
 import tempfile
@@ -20,33 +19,40 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 
+ARTIFACT_PATHS = (
+    "Cargo.lock",
+    "contracts/methods/catalog.json",
+    "contracts/methods/pybibx-method-parity.v1.json",
+    "contracts/methods/bibliometric-feature-matrix.v1.json",
+    "research/replication/ro-crate-metadata.json",
+    ".github/repository-standards.json",
+    "contracts/json-schema/verification-receipt.v1.schema.json",
+)
+
 
 def _run_step(name: str, cmd: list[str], cwd: Path = ROOT) -> dict[str, Any]:
     t0 = time.perf_counter_ns()
     proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, check=False)
-    elapsed_ms = round((time.perf_counter_ns() - t0) / 1_000_000.0, 2)
-    return {
+    duration_seconds = round((time.perf_counter_ns() - t0) / 1_000_000_000.0, 4)
+    entry: dict[str, Any] = {
         "name": name,
-        "command": cmd,
-        "exit_code": proc.returncode,
-        "elapsed_ms": elapsed_ms,
-        "status": "pass" if proc.returncode == 0 else "fail",
-        "stderr_tail": proc.stderr.strip()[-500:] if proc.returncode != 0 else "",
+        "result": "pass" if proc.returncode == 0 else "fail",
+        "duration_seconds": duration_seconds,
+        "evidence": " ".join(cmd),
     }
+    if proc.returncode != 0:
+        tail = proc.stderr.strip()[-500:]
+        if tail:
+            entry["reason"] = tail
+    return entry
 
 
 def _git_head() -> str:
     proc = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=str(ROOT), capture_output=True, text=True, check=False
     )
-    return proc.stdout.strip() if proc.returncode == 0 else "unknown"
-
-
-def _rustc_version() -> str:
-    proc = subprocess.run(
-        ["rustc", "--version"], cwd=str(ROOT), capture_output=True, text=True, check=False
-    )
-    return proc.stdout.strip() if proc.returncode == 0 else "unavailable"
+    sha = proc.stdout.strip()
+    return sha if proc.returncode == 0 and len(sha) >= 7 else "0000000"
 
 
 def _file_sha256(rel: str) -> str | None:
@@ -56,33 +62,23 @@ def _file_sha256(rel: str) -> str | None:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def build_receipt(steps: list[dict[str, Any]], *, quick: bool, seed: int) -> dict[str, Any]:
-    ok = all(s["exit_code"] == 0 for s in steps)
+def build_receipt(checks: list[dict[str, Any]], *, seed: int) -> dict[str, Any]:
+    ok = bool(checks) and all(c["result"] in ("pass", "skip") for c in checks)
+    artifacts = []
+    for rel in ARTIFACT_PATHS:
+        digest = _file_sha256(rel)
+        if digest is not None:
+            artifacts.append({"path": rel, "sha256": digest})
     return {
-        "schema_version": "org.citelattice.verification-receipt.v1",
+        "schema_version": 1,
         "repository": "edithatogo/CiteLattice",
-        "head_commit": _git_head(),
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "quick_mode": quick,
-        "deterministic_seed": seed,
-        "toolchain": {
-            "python": sys.version.split()[0],
-            "rustc": _rustc_version(),
-            "platform": f"{platform.system()} {platform.machine()}",
-        },
-        "overall_status": "pass" if ok else "fail",
-        "steps": steps,
-        "artifact_digests": {
-            "Cargo.lock": _file_sha256("Cargo.lock"),
-            "contracts/methods/catalog.json": _file_sha256("contracts/methods/catalog.json"),
-            "contracts/methods/pybibx-method-parity.v1.json": _file_sha256(
-                "contracts/methods/pybibx-method-parity.v1.json"
-            ),
-            "research/replication/ro-crate-metadata.json": _file_sha256(
-                "research/replication/ro-crate-metadata.json"
-            ),
-        },
-        "exceptions": [],
+        "revision": _git_head(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "seed": seed,
+        "result": "pass" if ok else "fail",
+        "checks": checks,
+        "artifacts": artifacts,
+        "quality_metrics": {"quarantined_tests": 0},
     }
 
 
@@ -121,12 +117,12 @@ def main(argv: list[str] | None = None) -> int:
             ("track11_protocol", [py, "-B", "-m", "unittest", "discover", "-s", "conductor/tracks/11-innovate-voiage", "-p", "test_protocol.py"]),
         ]
 
-    steps = [_run_step(name, cmd) for name, cmd in plan]
-    receipt = build_receipt(steps, quick=args.quick, seed=args.seed)
+    checks = [_run_step(name, cmd) for name, cmd in plan]
+    receipt = build_receipt(checks, seed=args.seed)
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     args.receipt.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-    print(f"overall_status={receipt['overall_status']} receipt={args.receipt}")
-    return 0 if receipt["overall_status"] == "pass" else 1
+    print(f"result={receipt['result']} receipt={args.receipt}")
+    return 0 if receipt["result"] == "pass" else 1
 
 
 if __name__ == "__main__":

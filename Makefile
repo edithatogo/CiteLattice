@@ -8,7 +8,7 @@ verify:
 	python3 -B -m unittest discover -s conductor/tracks/11-innovate-voiage -p test_protocol.py -v
 
 receipt:
-	python3 -B scripts/verify_harness.py --receipt /tmp/citelattice-verification-receipt.json
+	python3 -B scripts/verify_harness.py
 
 profile:
 	cargo build --locked --release --bin citelattice-pipeline

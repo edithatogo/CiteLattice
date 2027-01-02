@@ -47,9 +47,9 @@ jobs:
       contents: write
       issues: read
       pull-requests: read
-    uses: edithatogo/repository-standards/.github/workflows/local-agent-maintenance.yml@06cbb4d763719f0ef00ea22b519c9f496482b8de
+    uses: edithatogo/repository-standards/.github/workflows/local-agent-maintenance.yml@d436cc8815d818d9a5c231cd844c591266502ea4
     with:
-      standards_ref: '06cbb4d763719f0ef00ea22b519c9f496482b8de'
+      standards_ref: 'd436cc8815d818d9a5c231cd844c591266502ea4'
       task_type: ${{ inputs.task_type || 'auto' }}
       task_prompt: ${{ inputs.task_prompt || '' }}
       precheck_command: 'cargo fmt --all -- --check && git diff --check'
