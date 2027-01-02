@@ -733,3 +733,307 @@ pub fn partition_by_asreview_labels_csv(
         unmatched_label_ids,
     })
 }
+
+/// Source screening platform for unified screening-return partitioning.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ScreeningSourceFormat {
+    /// `ASReview` active-learning screening CSV export.
+    Asreview,
+    /// Covidence screening CSV export.
+    Covidence,
+    /// Rayyan screening CSV export.
+    Rayyan,
+}
+
+/// Unified screening-return partition preserving exclusion-reason tallies.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ScreeningPartition {
+    /// Source screening platform format.
+    pub source_format: ScreeningSourceFormat,
+    /// Records marked included.
+    pub included: Vec<CorpusRecord>,
+    /// Records marked excluded.
+    pub excluded: Vec<CorpusRecord>,
+    /// Records marked maybe/unlabeled or absent from the export.
+    pub unlabeled: Vec<CorpusRecord>,
+    /// Exclusion-reason counts suitable for PRISMA 2020 flow reporting.
+    pub exclusion_reasons: std::collections::BTreeMap<String, u64>,
+    /// Source identifiers present in the CSV that matched no corpus record.
+    pub unmatched_label_ids: Vec<String>,
+}
+
+fn norm_title_key(s: &str) -> String {
+    s.trim()
+        .to_ascii_lowercase()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn parse_rayyan_notes(notes: &str) -> (Option<bool>, Vec<String>) {
+    let mut decision = None;
+    let mut reasons = Vec::new();
+    for part in notes.split('|') {
+        let p = part.trim();
+        let lower = p.to_ascii_lowercase();
+        if let Some(idx) = lower.find("rayyan-inclusion:") {
+            let val = lower[idx + "rayyan-inclusion:".len()..].trim();
+            if val.contains("included") {
+                decision = Some(true);
+            } else if val.contains("excluded") {
+                decision = Some(false);
+            } else if val.contains("maybe") {
+                decision = None;
+            }
+        }
+        if let Some(idx) = lower.find("rayyan-exclusion-reasons:") {
+            let val = p[idx + "rayyan-exclusion-reasons:".len()..].trim();
+            for r in val.split([',', ';']) {
+                let clean = r.trim();
+                if !clean.is_empty() {
+                    reasons.push(clean.to_owned());
+                }
+            }
+        }
+    }
+    (decision, reasons)
+}
+
+type ScreeningRow = (
+    String,
+    Option<String>,
+    Option<String>,
+    Option<bool>,
+    Vec<String>,
+);
+
+fn apply_screening_rows(
+    corpus: &IngestedCorpus,
+    source_format: ScreeningSourceFormat,
+    rows: Vec<ScreeningRow>,
+) -> ScreeningPartition {
+    let mut by_id: std::collections::BTreeMap<String, (Option<bool>, Vec<String>)> =
+        std::collections::BTreeMap::new();
+    let mut by_doi: std::collections::BTreeMap<String, (Option<bool>, Vec<String>)> =
+        std::collections::BTreeMap::new();
+    let mut by_title: std::collections::BTreeMap<String, (Option<bool>, Vec<String>)> =
+        std::collections::BTreeMap::new();
+    let mut exclusion_reasons: std::collections::BTreeMap<String, u64> =
+        std::collections::BTreeMap::new();
+
+    for (raw_id, doi, title, decision, reasons) in &rows {
+        if *decision == Some(false) {
+            for r in reasons {
+                *exclusion_reasons.entry(r.clone()).or_insert(0) += 1;
+            }
+        }
+        let id_k = raw_id.trim().to_ascii_lowercase();
+        if !id_k.is_empty() {
+            by_id.insert(id_k, (*decision, reasons.clone()));
+        }
+        if let Some(d) = doi.as_deref().and_then(clean_doi) {
+            by_doi.insert(d, (*decision, reasons.clone()));
+        }
+        if let Some(t) = title
+            .as_deref()
+            .map(norm_title_key)
+            .filter(|s| !s.is_empty())
+        {
+            by_title.insert(t, (*decision, reasons.clone()));
+        }
+    }
+
+    let mut matched_ids = BTreeSet::new();
+    let mut matched_dois = BTreeSet::new();
+    let mut matched_titles = BTreeSet::new();
+    let mut included = Vec::new();
+    let mut excluded = Vec::new();
+    let mut unlabeled = Vec::new();
+
+    for rec in &corpus.records {
+        let id_k = rec.id.trim().to_ascii_lowercase();
+        let doi_k = rec.doi.as_deref().and_then(clean_doi);
+        let title_k = rec
+            .title
+            .as_deref()
+            .map(norm_title_key)
+            .filter(|s| !s.is_empty());
+
+        let decision = if let Some((d, _)) = by_id.get(&id_k) {
+            matched_ids.insert(id_k);
+            *d
+        } else if let Some(ref dk) = doi_k
+            && let Some((d, _)) = by_doi.get(dk)
+        {
+            matched_dois.insert(dk.clone());
+            *d
+        } else if let Some(ref tk) = title_k
+            && let Some((d, _)) = by_title.get(tk)
+        {
+            matched_titles.insert(tk.clone());
+            *d
+        } else {
+            None
+        };
+
+        match decision {
+            Some(true) => included.push(rec.clone()),
+            Some(false) => excluded.push(rec.clone()),
+            None => unlabeled.push(rec.clone()),
+        }
+    }
+
+    let mut unmatched_label_ids = Vec::new();
+    for (raw_id, doi, title, _, _) in rows {
+        let id_hit = matched_ids.contains(&raw_id.trim().to_ascii_lowercase());
+        let doi_hit = doi
+            .as_deref()
+            .and_then(clean_doi)
+            .is_some_and(|d| matched_dois.contains(&d));
+        let title_hit = title
+            .as_deref()
+            .map(norm_title_key)
+            .is_some_and(|t| matched_titles.contains(&t));
+        if !id_hit && !doi_hit && !title_hit && !raw_id.trim().is_empty() {
+            unmatched_label_ids.push(raw_id);
+        }
+    }
+
+    ScreeningPartition {
+        source_format,
+        included,
+        excluded,
+        unlabeled,
+        exclusion_reasons,
+        unmatched_label_ids,
+    }
+}
+
+/// Partition an [`IngestedCorpus`] by a Covidence CSV screening export.
+///
+/// Matches records case-insensitively by ID (`covidence #`, `covidence_id`, `id`),
+/// normalised `doi`, or normalised `title`, and tallies optional `exclusion reason` values.
+///
+/// # Errors
+/// Returns [`CorpusError::TooLarge`] or [`CorpusError::Malformed`] on oversized or invalid CSVs.
+pub fn partition_by_covidence_csv(
+    corpus: &IngestedCorpus,
+    csv_bytes: &[u8],
+) -> Result<ScreeningPartition, CorpusError> {
+    if csv_bytes.len() > DEFAULT_MAX_CORPUS_BYTES {
+        return Err(CorpusError::TooLarge);
+    }
+    let text = std::str::from_utf8(csv_bytes).map_err(|_| CorpusError::Malformed(0))?;
+    let mut lines = text.lines().filter(|l| !l.trim().is_empty());
+    let Some(header_line) = lines.next() else {
+        return Err(CorpusError::Malformed(0));
+    };
+    let headers: Vec<String> = split_simple_csv_row(header_line)
+        .into_iter()
+        .map(|h| h.trim().to_ascii_lowercase())
+        .collect();
+    let id_col = headers
+        .iter()
+        .position(|h| matches!(h.as_str(), "covidence #" | "covidence_id" | "id"));
+    let doi_col = headers.iter().position(|h| h == "doi");
+    let title_col = headers.iter().position(|h| h == "title");
+    if id_col.is_none() && doi_col.is_none() && title_col.is_none() {
+        return Err(CorpusError::Malformed(0));
+    }
+    let Some(status_col) = headers
+        .iter()
+        .position(|h| matches!(h.as_str(), "status" | "decision" | "included"))
+    else {
+        return Err(CorpusError::Malformed(0));
+    };
+    let reason_col = headers.iter().position(|h| {
+        matches!(
+            h.as_str(),
+            "exclusion reason" | "exclusion_reason" | "reason"
+        )
+    });
+
+    let mut rows = Vec::new();
+    for (idx, line) in lines.enumerate() {
+        let cols = split_simple_csv_row(line);
+        let raw_id = id_col
+            .and_then(|i| cols.get(i))
+            .cloned()
+            .unwrap_or_default();
+        let doi = doi_col.and_then(|i| cols.get(i)).cloned();
+        let title = title_col.and_then(|i| cols.get(i)).cloned();
+        let status = cols
+            .get(status_col)
+            .map_or_default(|s| s.trim().to_ascii_lowercase());
+        let decision = match status.as_str() {
+            "include" | "included" | "1" | "true" => Some(true),
+            "exclude" | "excluded" | "0" | "false" => Some(false),
+            "" | "maybe" | "unlabeled" | "unlabelled" | "awaiting" => None,
+            _ => return Err(CorpusError::Malformed(idx + 2)),
+        };
+        let reasons = reason_col
+            .and_then(|i| cols.get(i))
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .map_or_else(Vec::new, |s| vec![s.to_owned()]);
+        rows.push((raw_id, doi, title, decision, reasons));
+    }
+    Ok(apply_screening_rows(
+        corpus,
+        ScreeningSourceFormat::Covidence,
+        rows,
+    ))
+}
+
+/// Partition an [`IngestedCorpus`] by a Rayyan CSV screening export.
+///
+/// Extracts `RAYYAN-INCLUSION:` and `RAYYAN-EXCLUSION-REASONS:` tokens from the `notes`
+/// column and matches records by `key`/`id`, normalised `doi`, or normalised `title`.
+///
+/// # Errors
+/// Returns [`CorpusError::TooLarge`] or [`CorpusError::Malformed`] on oversized or invalid CSVs.
+pub fn partition_by_rayyan_csv(
+    corpus: &IngestedCorpus,
+    csv_bytes: &[u8],
+) -> Result<ScreeningPartition, CorpusError> {
+    if csv_bytes.len() > DEFAULT_MAX_CORPUS_BYTES {
+        return Err(CorpusError::TooLarge);
+    }
+    let text = std::str::from_utf8(csv_bytes).map_err(|_| CorpusError::Malformed(0))?;
+    let mut lines = text.lines().filter(|l| !l.trim().is_empty());
+    let Some(header_line) = lines.next() else {
+        return Err(CorpusError::Malformed(0));
+    };
+    let headers: Vec<String> = split_simple_csv_row(header_line)
+        .into_iter()
+        .map(|h| h.trim().to_ascii_lowercase())
+        .collect();
+    let id_col = headers
+        .iter()
+        .position(|h| matches!(h.as_str(), "key" | "id" | "record_id"));
+    let doi_col = headers.iter().position(|h| h == "doi");
+    let title_col = headers.iter().position(|h| h == "title");
+    let Some(notes_col) = headers.iter().position(|h| h == "notes") else {
+        return Err(CorpusError::Malformed(0));
+    };
+
+    let mut rows = Vec::new();
+    for line in lines {
+        let cols = split_simple_csv_row(line);
+        let raw_id = id_col
+            .and_then(|i| cols.get(i))
+            .cloned()
+            .unwrap_or_default();
+        let doi = doi_col.and_then(|i| cols.get(i)).cloned();
+        let title = title_col.and_then(|i| cols.get(i)).cloned();
+        let notes = cols.get(notes_col).map_or("", String::as_str);
+        let (decision, reasons) = parse_rayyan_notes(notes);
+        rows.push((raw_id, doi, title, decision, reasons));
+    }
+    Ok(apply_screening_rows(
+        corpus,
+        ScreeningSourceFormat::Rayyan,
+        rows,
+    ))
+}
