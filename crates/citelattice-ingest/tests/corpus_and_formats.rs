@@ -2,8 +2,9 @@
 use std::io::Cursor;
 
 use citelattice_ingest::corpus::{
-    CorpusError, CorpusLimits, export_csl_json, parse_csl_json, parse_searchright_jsonl,
-    parse_searchright_pybibx_json, partition_by_asreview_labels_csv,
+    CorpusError, CorpusLimits, ScreeningSourceFormat, export_csl_json, parse_csl_json,
+    parse_searchright_jsonl, parse_searchright_pybibx_json, partition_by_asreview_labels_csv,
+    partition_by_covidence_csv, partition_by_rayyan_csv,
 };
 use citelattice_ingest::formats::{parse_bibtex, parse_ris, parse_wos_tagged};
 
@@ -210,4 +211,39 @@ fn partitions_corpus_by_asreview_labels_csv() {
         partition_by_asreview_labels_csv(&corpus, b"wrong,cols\n1,2\n"),
         Err(CorpusError::Malformed(0))
     );
+}
+
+#[test]
+fn partitions_corpus_by_covidence_and_rayyan_csv() {
+    let raw = br#"[
+        {"id": "r1", "type": "article", "DOI": "10.1000/one", "title": "Telehealth One"},
+        {"id": "r2", "type": "article", "DOI": "10.1000/two", "title": "Telehealth Two"},
+        {"id": "r3", "type": "article", "title": "Telehealth Three"}
+    ]"#;
+    let corpus = parse_csl_json(raw, CorpusLimits::default()).expect("corpus");
+
+    let cov = b"Covidence #,DOI,Title,Status,Exclusion Reason\n#1,10.1000/one,Telehealth One,Include,\n#2,,Telehealth Two,Exclude,Wrong outcome\n#3,,Telehealth Three,Maybe,\n#99,,Missing Study,Exclude,Wrong population\n";
+    let cp = partition_by_covidence_csv(&corpus, cov).expect("covidence");
+    assert_eq!(cp.source_format, ScreeningSourceFormat::Covidence);
+    assert_eq!(cp.included.len(), 1);
+    assert_eq!(cp.included[0].id, "r1");
+    assert_eq!(cp.excluded.len(), 1);
+    assert_eq!(cp.excluded[0].id, "r2");
+    assert_eq!(cp.unlabeled.len(), 1);
+    assert_eq!(cp.unlabeled[0].id, "r3");
+    assert_eq!(cp.exclusion_reasons.get("Wrong outcome"), Some(&1));
+    assert_eq!(cp.unmatched_label_ids, vec!["#99"]);
+    assert_eq!(
+        partition_by_covidence_csv(&corpus, b"bad,header\n1,2\n"),
+        Err(CorpusError::Malformed(0))
+    );
+
+    let rayyan = b"key,doi,title,notes\nr1,10.1000/one,Telehealth One,\"RAYYAN-INCLUSION: {\"\"rev\"\"=>\"\"Included\"\"}\"\nr2,10.1000/two,Telehealth Two,\"RAYYAN-INCLUSION: {\"\"rev\"\"=>\"\"Excluded\"\"} | RAYYAN-EXCLUSION-REASONS: Wrong design; Wrong outcome\"\nr3,,Telehealth Three,\"RAYYAN-INCLUSION: {\"\"rev\"\"=>\"\"Maybe\"\"}\"\n";
+    let rp = partition_by_rayyan_csv(&corpus, rayyan).expect("rayyan");
+    assert_eq!(rp.source_format, ScreeningSourceFormat::Rayyan);
+    assert_eq!(rp.included.len(), 1);
+    assert_eq!(rp.excluded.len(), 1);
+    assert_eq!(rp.unlabeled.len(), 1);
+    assert_eq!(rp.exclusion_reasons.get("Wrong design"), Some(&1));
+    assert_eq!(rp.exclusion_reasons.get("Wrong outcome"), Some(&1));
 }

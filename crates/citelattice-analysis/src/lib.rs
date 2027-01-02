@@ -5,6 +5,7 @@
 //! Searchright event protocol. Native verification is required before release.
 #![forbid(unsafe_code)]
 
+pub mod appraisal;
 pub mod conceptual;
 pub mod cross_domain;
 pub mod descriptive;

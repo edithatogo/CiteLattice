@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/CiteLattice/contracts/interop/quality-appraisal.v1.schema.json",
+  "title": "CiteLattice Quality Appraisal Sidecar Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "auto_scored",
+    "disclaimer",
+    "tool",
+    "study_count",
+    "domain_summaries",
+    "overall_summary",
+    "records"
+  ],
+  "properties": {
+    "schema_version": { "const": "org.citelattice.quality-appraisal.v1" },
+    "auto_scored": { "const": false },
+    "disclaimer": { "type": "string", "minLength": 10 },
+    "tool": { "enum": ["rob2", "robins_i", "amstar2"] },
+    "study_count": { "type": "integer", "minimum": 0 },
+    "domain_summaries": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "overall_summary": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["study_id", "tool", "domains", "overall"],
+        "properties": {
+          "study_id": { "type": "string", "minLength": 1 },
+          "tool": { "enum": ["rob2", "robins_i", "amstar2"] },
+          "domains": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": [
+                "low",
+                "some_concerns",
+                "moderate",
+                "high",
+                "serious",
+                "critical",
+                "no_information"
+              ]
+            }
+          },
+          "overall": {
+            "enum": [
+              "low",
+              "some_concerns",
+              "moderate",
+              "high",
+              "serious",
+              "critical",
+              "no_information"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
