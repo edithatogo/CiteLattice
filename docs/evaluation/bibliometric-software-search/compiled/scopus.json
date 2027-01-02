@@ -1,0 +1,26 @@
+{
+  "schema_version": "org.searchright.compiled-strategy.v1",
+  "strategy_id": "bibliometric-software-landscape-v1",
+  "dialect": "scopus",
+  "query": "((TITLE-ABS-KEY(bibliometric*) OR TITLE-ABS-KEY(scientometric*) OR TITLE-ABS-KEY(\"science mapping\")) AND (TITLE-ABS-KEY(software) OR TITLE-ABS-KEY(package) OR TITLE-ABS-KEY(toolbox) OR TITLE-ABS-KEY(toolkit) OR TITLE-ABS-KEY(\"R package\") OR TITLE-ABS-KEY(\"Python library\")))",
+  "warnings": [
+    {
+      "code": "translation.target_differs_from_declared_dialect",
+      "message": "The requested target differs from the strategy's declared dialect; a human must review the translation.",
+      "review_required": true
+    },
+    {
+      "code": "translation.restrictions.manual",
+      "message": "Language/publication-type restrictions require source-specific validation and were not silently appended.",
+      "review_required": true
+    }
+  ],
+  "fidelity": "degraded",
+  "review_required": true,
+  "loss_codes": [
+    "translation.target_differs_from_declared_dialect",
+    "translation.restrictions.manual"
+  ],
+  "compilation_hash": "b34a31b4260c0df339e85ff1cdedec04451b640681c648af03d531f175076780",
+  "compiler_version": "evidence-search-compiler/0.1.0"
+}

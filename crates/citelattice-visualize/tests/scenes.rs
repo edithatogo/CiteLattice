@@ -5,8 +5,9 @@ use citelattice_ingest::ExportApproval;
 use citelattice_network::centrality::UndirectedEdge;
 use citelattice_visualize::SceneError;
 use citelattice_visualize::scenes::{
-    build_bounds_scene, build_heatmap_scene, build_network_scene, build_ranked_bars_scene,
-    build_rpys_scene, build_sankey_scene, build_scatter_projection_scene, build_thematic_map_scene,
+    ThreeFieldFlow, build_bounds_scene, build_heatmap_scene, build_network_scene,
+    build_ranked_bars_scene, build_rpys_scene, build_sankey_scene, build_scatter_projection_scene,
+    build_thematic_map_scene, build_three_fields_sankey_scene,
 };
 
 #[test]
@@ -97,6 +98,24 @@ fn all_extended_scenes_render_escaped_and_respect_export_denial() {
     ));
     assert!(matches!(
         build_scatter_projection_scene("x", &[], ExportApproval::Denied),
+        Err(SceneError::Denied)
+    ));
+
+    let s9 = build_three_fields_sankey_scene(
+        "Three Fields",
+        &[ThreeFieldFlow {
+            left: "CHHHS & JCU".into(),
+            middle: "sepsis".into(),
+            right: "Lancet".into(),
+            weight: 4,
+        }],
+        ExportApproval::Allowed,
+    )
+    .expect("three fields sankey");
+    assert!(s9.svg.contains("CHHHS &amp; JCU"));
+    assert_eq!(s9.vega_lite["data"]["values"][0]["weight"], 4);
+    assert!(matches!(
+        build_three_fields_sankey_scene("x", &[], ExportApproval::Denied),
         Err(SceneError::Denied)
     ));
 }

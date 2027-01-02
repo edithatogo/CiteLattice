@@ -406,3 +406,157 @@ pub fn analyze_corpus(records: &[CorpusRecord]) -> CorpusProfile {
         missingness: compute_missingness(records),
     }
 }
+
+/// Country Single-Country (SCP) vs Multiple-Country (MCP) publication row (`bibliometrix`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CountryCollaborationRow {
+    /// First listed (lead / corresponding) country label.
+    pub country: String,
+    /// Total attributed publications (`scp + mcp`).
+    pub articles: u64,
+    /// Single-country publications.
+    pub scp: u64,
+    /// Multiple-country publications.
+    pub mcp: u64,
+    /// Share of multiple-country publications (`mcp / articles`).
+    pub mcp_ratio: f64,
+}
+
+/// Author annual production and citation-velocity row (`bibliometrix::authorProdOverTime`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AuthorYearProductionRow {
+    /// Author name.
+    pub author: String,
+    /// Publication year.
+    pub year: i32,
+    /// Distinct works published by this author in `year`.
+    pub publications: u64,
+    /// Sum of observed (non-null) citation counts.
+    pub observed_citations: u64,
+    /// Works in this `(author, year)` cell with missing citation counts.
+    pub missing_citation_works: u64,
+    /// Mean observed citations per year relative to explicit `reference_year`.
+    pub citations_per_year: Option<f64>,
+}
+
+/// Compute country-level SCP vs MCP collaboration statistics (first-listed country attribution).
+#[must_use]
+#[allow(clippy::cast_precision_loss)]
+pub fn compute_country_collaboration(records: &[CorpusRecord]) -> Vec<CountryCollaborationRow> {
+    let mut map = BTreeMap::<String, (String, u64, u64)>::new();
+    for r in records {
+        let mut distinct = BTreeSet::new();
+        let mut lead: Option<(String, String)> = None;
+        for c in &r.countries {
+            let trimmed = c.trim();
+            if !trimmed.is_empty() {
+                let norm = trimmed.to_ascii_lowercase();
+                if lead.is_none() {
+                    lead = Some((norm.clone(), trimmed.to_owned()));
+                }
+                distinct.insert(norm);
+            }
+        }
+        if let Some((norm, display)) = lead {
+            let entry = map.entry(norm).or_insert_with(|| (display, 0, 0));
+            if distinct.len() >= 2 {
+                entry.2 += 1;
+            } else {
+                entry.1 += 1;
+            }
+        }
+    }
+    let mut rows: Vec<CountryCollaborationRow> = map
+        .into_values()
+        .map(|(country, scp, mcp)| {
+            let articles = scp + mcp;
+            CountryCollaborationRow {
+                country,
+                articles,
+                scp,
+                mcp,
+                mcp_ratio: if articles > 0 {
+                    mcp as f64 / articles as f64
+                } else {
+                    0.0
+                },
+            }
+        })
+        .collect();
+    rows.sort_by(|a, b| {
+        b.articles
+            .cmp(&a.articles)
+            .then_with(|| a.country.cmp(&b.country))
+    });
+    rows
+}
+
+/// Compute annual author production and citation velocity using an explicit `reference_year`.
+#[must_use]
+#[allow(clippy::cast_precision_loss)]
+pub fn compute_author_production_over_time(
+    records: &[CorpusRecord],
+    top_n: usize,
+    reference_year: i32,
+) -> Vec<AuthorYearProductionRow> {
+    let mut totals = BTreeMap::<String, u64>::new();
+    for r in records {
+        let seen: BTreeSet<String> = r
+            .authors
+            .iter()
+            .map(|a| a.trim().to_owned())
+            .filter(|a| !a.is_empty())
+            .collect();
+        for a in seen {
+            *totals.entry(a).or_default() += 1;
+        }
+    }
+    let mut ranked: Vec<(String, u64)> = totals.into_iter().collect();
+    ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    let keep: BTreeSet<String> = ranked.into_iter().take(top_n).map(|(a, _)| a).collect();
+
+    let mut cells = BTreeMap::<(String, i32), (u64, u64, u64, u64)>::new();
+    for r in records {
+        let Some(year) = r.publication_year else {
+            continue;
+        };
+        let seen: BTreeSet<String> = r
+            .authors
+            .iter()
+            .map(|a| a.trim().to_owned())
+            .filter(|a| !a.is_empty() && keep.contains(a))
+            .collect();
+        for a in seen {
+            let c = cells.entry((a, year)).or_insert((0, 0, 0, 0));
+            c.0 += 1;
+            if let Some(cnt) = r.citation_count {
+                c.1 += cnt;
+                c.2 += 1;
+            } else {
+                c.3 += 1;
+            }
+        }
+    }
+
+    cells
+        .into_iter()
+        .map(
+            |(
+                (author, year),
+                (publications, observed_citations, obs_n, missing_citation_works),
+            )| {
+                let age = f64::from((reference_year - year + 1).max(1));
+                let citations_per_year =
+                    (obs_n > 0).then_some((observed_citations as f64 / obs_n as f64) / age);
+                AuthorYearProductionRow {
+                    author,
+                    year,
+                    publications,
+                    observed_citations,
+                    missing_citation_works,
+                    citations_per_year,
+                }
+            },
+        )
+        .collect()
+}

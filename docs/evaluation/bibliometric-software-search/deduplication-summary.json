@@ -1,0 +1,48 @@
+{
+  "schema_version": "org.citelattice.searchright-dedup-summary.v1",
+  "search_date": "2027-01-02",
+  "title_threshold": 0.92,
+  "input_records": 520,
+  "comparisons": 103768,
+  "proposed_duplicates": 10,
+  "clusters": 9,
+  "retained_records": 510,
+  "landmark_dois": [
+    {
+      "tool_or_review": "Science mapping software tools review (Cobo et al., 2011)",
+      "doi": "10.1002/asi.21525"
+    },
+    {
+      "tool_or_review": "Software tools for bibliometric analysis (Moral-Munoz et al., 2020)",
+      "doi": "10.3145/epi.2020.ene.03"
+    },
+    {
+      "tool_or_review": "Visibility/impact of bibliometric software tools (2023)",
+      "doi": "10.1007/s11192-023-04725-2"
+    },
+    {
+      "tool_or_review": "bibliometrix (Aria & Cuccurullo, 2017)",
+      "doi": "10.1016/j.joi.2017.08.007"
+    },
+    {
+      "tool_or_review": "VOSviewer (van Eck & Waltman, 2010)",
+      "doi": "10.1007/s11192-009-0146-3"
+    },
+    {
+      "tool_or_review": "CitNetExplorer and VOSviewer (2017)",
+      "doi": "10.1007/s11192-017-2300-7"
+    },
+    {
+      "tool_or_review": "SciMAT (Cobo et al., 2012)",
+      "doi": "10.1002/asi.22688"
+    },
+    {
+      "tool_or_review": "Coverage incl. OpenCitations COCI (2021)",
+      "doi": "10.1007/s11192-020-03690-4"
+    },
+    {
+      "tool_or_review": "Gephi (2009)",
+      "doi": "10.1609/icwsm.v3i1.13937"
+    }
+  ]
+}

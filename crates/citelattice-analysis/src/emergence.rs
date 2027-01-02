@@ -271,3 +271,49 @@ pub fn compute_rca(
     let den = global_field as f64 / global_total as f64;
     (den > 0.0).then_some(num / den)
 }
+
+/// `CiteSpace` structural-temporal sigma pivot score: `(betweenness + 1)^burst_weight`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SigmaScore {
+    /// Term or node label.
+    pub label: String,
+    /// Supplied non-negative betweenness centrality.
+    pub betweenness: f64,
+    /// Supplied non-negative burst weight (clamped to `<= 50.0` to prevent overflow).
+    pub burst_weight: f64,
+    /// Combined sigma pivot score (`>= 1.0`).
+    pub sigma: f64,
+}
+
+/// Compute `CiteSpace` sigma (`Σ`) scores combining betweenness centrality and burst weight.
+#[must_use]
+pub fn compute_citespace_sigma(
+    betweenness: &BTreeMap<String, f64>,
+    bursts: &[BurstSignal],
+) -> Vec<SigmaScore> {
+    let mut out: Vec<SigmaScore> = bursts
+        .iter()
+        .map(|b| {
+            let bet = betweenness.get(&b.label).copied().unwrap_or(0.0);
+            let bet_safe = if bet.is_finite() { bet.max(0.0) } else { 0.0 };
+            let burst_safe = if b.burst_weight.is_finite() {
+                b.burst_weight.clamp(0.0, 50.0)
+            } else {
+                0.0
+            };
+            let sigma = (bet_safe + 1.0).powf(burst_safe);
+            SigmaScore {
+                label: b.label.clone(),
+                betweenness: bet_safe,
+                burst_weight: burst_safe,
+                sigma: if sigma.is_finite() { sigma } else { f64::MAX },
+            }
+        })
+        .collect();
+    out.sort_by(|a, b| {
+        b.sigma
+            .total_cmp(&a.sigma)
+            .then_with(|| a.label.cmp(&b.label))
+    });
+    out
+}

@@ -1,0 +1,94 @@
+schema_version: org.searchright.search-strategy.v1
+strategy_id: bibliometric-software-landscape-v1
+review_id: citelattice-searchright-software-matrix-2027
+source_id: multi-database
+dialect: generic_boolean
+query:
+  op: and
+  children:
+    - op: or
+      children:
+        - op: term
+          term:
+            text: bibliometric
+            fields: [title_abstract]
+            vocabulary: null
+            explode: false
+            phrase: false
+            truncation: true
+        - op: term
+          term:
+            text: scientometric
+            fields: [title_abstract]
+            vocabulary: null
+            explode: false
+            phrase: false
+            truncation: true
+        - op: term
+          term:
+            text: science mapping
+            fields: [title_abstract]
+            vocabulary: null
+            explode: false
+            phrase: true
+            truncation: false
+    - op: or
+      children:
+        - op: term
+          term:
+            text: software
+            fields: [title_abstract]
+            vocabulary: null
+            explode: false
+            phrase: false
+            truncation: false
+        - op: term
+          term:
+            text: package
+            fields: [title_abstract]
+            vocabulary: null
+            explode: false
+            phrase: false
+            truncation: false
+        - op: term
+          term:
+            text: toolbox
+            fields: [title_abstract]
+            vocabulary: null
+            explode: false
+            phrase: false
+            truncation: false
+        - op: term
+          term:
+            text: toolkit
+            fields: [title_abstract]
+            vocabulary: null
+            explode: false
+            phrase: false
+            truncation: false
+        - op: term
+          term:
+            text: R package
+            fields: [title_abstract]
+            vocabulary: null
+            explode: false
+            phrase: true
+            truncation: false
+        - op: term
+          term:
+            text: Python library
+            fields: [title_abstract]
+            vocabulary: null
+            explode: false
+            phrase: true
+            truncation: false
+limits:
+  publication_date: null
+  languages: [en]
+  publication_types: []
+  filters: []
+  rationale:
+    - Broad recall for canonical bibliometric/scientometric software tools, libraries, and comparative reviews.
+translated_from: null
+notes:
+  - Bounded live discovery across zero-key public APIs (OpenAlex, Europe PMC, Crossref, PubMed) processed through searchright import-records and deduplicate.

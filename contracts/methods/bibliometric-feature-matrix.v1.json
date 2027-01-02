@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0.0",
+  "generated_from_commit": "2faeee6",
+  "tools": [
+    "CiteLattice",
+    "searchright",
+    "bibliometrix",
+    "pyBibX",
+    "VOSviewer",
+    "CiteSpace",
+    "SciMAT",
+    "CRExplorer",
+    "CitNetExplorer",
+    "litstudy",
+    "metaknowledge",
+    "ScientoPy",
+    "ASReview"
+  ],
+  "capabilities": [
+    {
+      "id": "CAP-01",
+      "capability": "Multi-DB query compilation & PRISMA",
+      "citelattice_symbol": null,
+      "support": {"CiteLattice": "absent", "searchright": "native", "bibliometrix": "absent", "pyBibX": "absent", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-02",
+      "capability": "Active-learning screening / dedup",
+      "citelattice_symbol": "citelattice-ingest::transforms::suggest_entity_merges",
+      "support": {"CiteLattice": "partial", "searchright": "native", "bibliometrix": "absent", "pyBibX": "partial", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "partial", "metaknowledge": "partial", "ScientoPy": "partial", "ASReview": "native"}
+    },
+    {
+      "id": "CAP-03",
+      "capability": "CSL / BibTeX / RIS / WoS ingest",
+      "citelattice_symbol": "citelattice-ingest::formats::parse_bibtex",
+      "support": {"CiteLattice": "native", "searchright": "native", "bibliometrix": "native", "pyBibX": "native", "VOSviewer": "native", "CiteSpace": "native", "SciMAT": "native", "CRExplorer": "native", "CitNetExplorer": "native", "litstudy": "native", "metaknowledge": "native", "ScientoPy": "native", "ASReview": "native"}
+    },
+    {
+      "id": "CAP-04",
+      "capability": "Missingness bounds (no zero imputation)",
+      "citelattice_symbol": "citelattice-analysis::metrics::analyze",
+      "support": {"CiteLattice": "native", "searchright": "native", "bibliometrix": "absent", "pyBibX": "absent", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-05",
+      "capability": "Descriptive EDA, Bradford, Lotka, Zipf",
+      "citelattice_symbol": "citelattice-analysis::descriptive::analyze_corpus",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "native", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "native", "metaknowledge": "partial", "ScientoPy": "native", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-06",
+      "capability": "SCP / MCP country collaboration",
+      "citelattice_symbol": "citelattice-analysis::descriptive::compute_country_collaboration",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "partial", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "partial", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-07",
+      "capability": "Author production over time",
+      "citelattice_symbol": "citelattice-analysis::descriptive::compute_author_production_over_time",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "partial", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "partial", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-08",
+      "capability": "Citation indices (h, g, m, e, j, i10)",
+      "citelattice_symbol": "citelattice-analysis::indices::analyze_extended_citations",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "native", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "native", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "partial", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-09",
+      "capability": "RPYS and Multi-RPYS (CRExplorer)",
+      "citelattice_symbol": "citelattice-analysis::indices::compute_multi_rpys",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "native", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "native", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-10",
+      "capability": "Disruption (CD), sleeping beauties & princes",
+      "citelattice_symbol": "citelattice-analysis::emergence::compute_disruption",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "absent", "pyBibX": "native", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-11",
+      "capability": "Co-occurrence / coupling / co-citation",
+      "citelattice_symbol": "citelattice-network::cooccurrence::build_cooccurrence",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "native", "VOSviewer": "native", "CiteSpace": "native", "SciMAT": "native", "CRExplorer": "absent", "CitNetExplorer": "native", "litstudy": "native", "metaknowledge": "native", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-12",
+      "capability": "Leiden connected community detection",
+      "citelattice_symbol": "citelattice-network::centrality::detect_communities_leiden",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "partial", "VOSviewer": "native", "CiteSpace": "native", "SciMAT": "partial", "CRExplorer": "absent", "CitNetExplorer": "native", "litstudy": "partial", "metaknowledge": "partial", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-13",
+      "capability": "Main path & historiograph",
+      "citelattice_symbol": "citelattice-network::main_path::extract_main_path",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "native", "VOSviewer": "absent", "CiteSpace": "partial", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "native", "litstudy": "absent", "metaknowledge": "partial", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-14",
+      "capability": "Burst detection & CiteSpace sigma (Σ)",
+      "citelattice_symbol": "citelattice-analysis::emergence::compute_citespace_sigma",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "absent", "pyBibX": "native", "VOSviewer": "absent", "CiteSpace": "native", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-15",
+      "capability": "Callon thematic map & evolution",
+      "citelattice_symbol": "citelattice-analysis::conceptual::analyze_conceptual",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "partial", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "native", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-16",
+      "capability": "Three-Fields Sankey (threeFieldsPlot)",
+      "citelattice_symbol": "citelattice-visualize::scenes::build_three_fields_sankey_scene",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "partial", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-17",
+      "capability": "MCA correspondence conceptual map",
+      "citelattice_symbol": "citelattice-analysis::embeddings::compute_mca_conceptual_map",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "native", "pyBibX": "absent", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-18",
+      "capability": "Offline embeddings / topics (LSA/NMF)",
+      "citelattice_symbol": "citelattice-analysis::embeddings::compute_lsa_embeddings",
+      "support": {"CiteLattice": "partial", "searchright": "absent", "bibliometrix": "partial", "pyBibX": "native", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "partial", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "partial"}
+    },
+    {
+      "id": "CAP-19",
+      "capability": "Remote LLM Q&A / summarization",
+      "citelattice_symbol": null,
+      "support": {"CiteLattice": "excluded", "searchright": "excluded", "bibliometrix": "absent", "pyBibX": "native", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-20",
+      "capability": "VOSviewer JSON / GEXF / GraphML export",
+      "citelattice_symbol": "citelattice-network::exchange::to_vosviewer_json",
+      "support": {"CiteLattice": "native", "searchright": "absent", "bibliometrix": "partial", "pyBibX": "partial", "VOSviewer": "native", "CiteSpace": "partial", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "partial", "litstudy": "absent", "metaknowledge": "partial", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-21",
+      "capability": "Cross-domain objects (grants/trials/patents)",
+      "citelattice_symbol": "citelattice-analysis::cross_domain::build_research_object_graph",
+      "support": {"CiteLattice": "native", "searchright": "partial", "bibliometrix": "absent", "pyBibX": "absent", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    },
+    {
+      "id": "CAP-22",
+      "capability": "Parquet / XLSX / Typst / RO-Crate / PROV",
+      "citelattice_symbol": "citelattice-export::bundle::write_full_research_bundle_transactional",
+      "support": {"CiteLattice": "native", "searchright": "native", "bibliometrix": "partial", "pyBibX": "absent", "VOSviewer": "absent", "CiteSpace": "absent", "SciMAT": "absent", "CRExplorer": "absent", "CitNetExplorer": "absent", "litstudy": "absent", "metaknowledge": "absent", "ScientoPy": "absent", "ASReview": "absent"}
+    }
+  ]
+}

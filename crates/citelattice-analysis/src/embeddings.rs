@@ -487,3 +487,148 @@ pub fn summarize_abstracts_extractive(
         })
         .collect()
 }
+
+/// Term coordinate produced by deterministic Correspondence Analysis / MCA SVD.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct McaPoint {
+    /// Vocabulary term.
+    pub term: String,
+    /// First latent correspondence dimension.
+    pub dim1: f64,
+    /// Second latent correspondence dimension.
+    pub dim2: f64,
+    /// Document frequency of `term`.
+    pub document_frequency: u64,
+}
+
+/// 2D Multiple Correspondence Analysis conceptual structure map (`bibliometrix`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct McaConceptualMap {
+    /// Term coordinates in deterministic 2D correspondence space.
+    pub points: Vec<McaPoint>,
+    /// Explicit method disclosure.
+    pub method_disclosure: String,
+}
+
+/// Compute a deterministic 2D correspondence-analysis conceptual map over binary doc-term indicators.
+#[must_use]
+#[allow(clippy::cast_precision_loss, clippy::too_many_lines)]
+pub fn compute_mca_conceptual_map(records: &[CorpusRecord], max_terms: usize) -> McaConceptualMap {
+    let mut df = BTreeMap::<String, u64>::new();
+    let mut doc_sets = Vec::with_capacity(records.len());
+    for r in records {
+        let s: BTreeSet<String> = doc_text_tokens(r).into_iter().collect();
+        for t in &s {
+            *df.entry(t.clone()).or_default() += 1;
+        }
+        doc_sets.push(s);
+    }
+    let mut ranked: Vec<(String, u64)> = df.into_iter().collect();
+    ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    ranked.truncate(max_terms.max(1));
+
+    let n_docs = doc_sets.len();
+    let n_terms = ranked.len();
+    if n_docs == 0 || n_terms == 0 {
+        return McaConceptualMap {
+            points: Vec::new(),
+            method_disclosure: "offline_deterministic_correspondence_svd".to_owned(),
+        };
+    }
+
+    let term_idx: BTreeMap<&str, usize> = ranked
+        .iter()
+        .enumerate()
+        .map(|(i, (t, _))| (t.as_str(), i))
+        .collect();
+    let mut col_sums = vec![0.0_f64; n_terms];
+    let mut row_sums = vec![0.0_f64; n_docs];
+    let mut total = 0.0_f64;
+    let mut ind = vec![vec![0.0_f64; n_terms]; n_docs];
+    for (i, s) in doc_sets.iter().enumerate() {
+        for t in s {
+            if let Some(&j) = term_idx.get(t.as_str()) {
+                ind[i][j] = 1.0;
+                row_sums[i] += 1.0;
+                col_sums[j] += 1.0;
+                total += 1.0;
+            }
+        }
+    }
+    if total <= 0.0 {
+        return McaConceptualMap {
+            points: Vec::new(),
+            method_disclosure: "offline_deterministic_correspondence_svd".to_owned(),
+        };
+    }
+
+    // Standardized Pearson residuals: (p_ij - r_i c_j) / sqrt(r_i c_j)
+    let mut residual = vec![vec![0.0_f64; n_terms]; n_docs];
+    for (i, row) in residual.iter_mut().enumerate() {
+        let ri = row_sums[i] / total;
+        for (j, val) in row.iter_mut().enumerate() {
+            let cj = col_sums[j] / total;
+            let denom = (ri * cj).sqrt();
+            if denom > 1e-12 {
+                *val = (ind[i][j] / total - ri * cj) / denom;
+            }
+        }
+    }
+
+    let k = 2.min(n_docs).min(n_terms);
+    let mut coords = vec![[0.0_f64; 2]; n_terms];
+    for d in 0..k {
+        let mut v: Vec<f64> = (0..n_terms)
+            .map(|j| 1.0 + (((j * 19 + d * 11 + 5) % 13) as f64) / 20.0)
+            .collect();
+        normalize_in_place(&mut v);
+        let mut u = vec![0.0_f64; n_docs];
+        for _ in 0..24 {
+            for (i, row) in residual.iter().enumerate() {
+                u[i] = row.iter().zip(&v).map(|(a, b)| a * b).sum();
+            }
+            let mut next_v = vec![0.0_f64; n_terms];
+            for (i, row) in residual.iter().enumerate() {
+                let ui = u[i];
+                for (j, &val) in row.iter().enumerate() {
+                    next_v[j] += val * ui;
+                }
+            }
+            let nv = norm(&next_v);
+            if nv <= 1e-12 {
+                break;
+            }
+            for x in &mut next_v {
+                *x /= nv;
+            }
+            v = next_v;
+        }
+        let sigma = norm(&u);
+        if sigma > 1e-12 {
+            normalize_in_place(&mut u);
+            for (j, coord) in coords.iter_mut().enumerate() {
+                coord[d] = v[j] * sigma;
+            }
+            for (i, row) in residual.iter_mut().enumerate() {
+                for (j, val) in row.iter_mut().enumerate() {
+                    *val -= sigma * u[i] * v[j];
+                }
+            }
+        }
+    }
+
+    let points = ranked
+        .into_iter()
+        .enumerate()
+        .map(|(j, (term, document_frequency))| McaPoint {
+            term,
+            dim1: coords[j][0],
+            dim2: coords[j][1],
+            document_frequency,
+        })
+        .collect();
+    McaConceptualMap {
+        points,
+        method_disclosure: "offline_deterministic_correspondence_svd".to_owned(),
+    }
+}

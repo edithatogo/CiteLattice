@@ -1,0 +1,80 @@
+{
+  "schema_version": "org.searchright.compiled-strategy.v1",
+  "strategy_id": "bibliometric-software-landscape-v1",
+  "dialect": "web_of_science",
+  "query": "((TS=(bibliometric*) OR TS=(scientometric*) OR TS=(\"science mapping\")) AND (TS=(software) OR TS=(package) OR TS=(toolbox) OR TS=(toolkit) OR TS=(\"R package\") OR TS=(\"Python library\")))",
+  "warnings": [
+    {
+      "code": "translation.target_differs_from_declared_dialect",
+      "message": "The requested target differs from the strategy's declared dialect; a human must review the translation.",
+      "review_required": true
+    },
+    {
+      "code": "translation.field.degraded",
+      "message": "The target source cannot express the requested portable field exactly.",
+      "review_required": true
+    },
+    {
+      "code": "translation.field.degraded",
+      "message": "The target source cannot express the requested portable field exactly.",
+      "review_required": true
+    },
+    {
+      "code": "translation.field.degraded",
+      "message": "The target source cannot express the requested portable field exactly.",
+      "review_required": true
+    },
+    {
+      "code": "translation.field.degraded",
+      "message": "The target source cannot express the requested portable field exactly.",
+      "review_required": true
+    },
+    {
+      "code": "translation.field.degraded",
+      "message": "The target source cannot express the requested portable field exactly.",
+      "review_required": true
+    },
+    {
+      "code": "translation.field.degraded",
+      "message": "The target source cannot express the requested portable field exactly.",
+      "review_required": true
+    },
+    {
+      "code": "translation.field.degraded",
+      "message": "The target source cannot express the requested portable field exactly.",
+      "review_required": true
+    },
+    {
+      "code": "translation.field.degraded",
+      "message": "The target source cannot express the requested portable field exactly.",
+      "review_required": true
+    },
+    {
+      "code": "translation.field.degraded",
+      "message": "The target source cannot express the requested portable field exactly.",
+      "review_required": true
+    },
+    {
+      "code": "translation.restrictions.manual",
+      "message": "Language/publication-type restrictions require source-specific validation and were not silently appended.",
+      "review_required": true
+    }
+  ],
+  "fidelity": "degraded",
+  "review_required": true,
+  "loss_codes": [
+    "translation.target_differs_from_declared_dialect",
+    "translation.field.degraded",
+    "translation.field.degraded",
+    "translation.field.degraded",
+    "translation.field.degraded",
+    "translation.field.degraded",
+    "translation.field.degraded",
+    "translation.field.degraded",
+    "translation.field.degraded",
+    "translation.field.degraded",
+    "translation.restrictions.manual"
+  ],
+  "compilation_hash": "308424ff0a2e9d7c4f73c13e7c4e6f56adeafa56eb835983a560595cdc0c2f30",
+  "compiler_version": "evidence-search-compiler/0.1.0"
+}
