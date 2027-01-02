@@ -111,7 +111,7 @@ fn doc_tokens(rec: &CorpusRecord) -> Vec<String> {
     out
 }
 
-#[allow(clippy::cast_precision_loss)]
+#[allow(clippy::cast_precision_loss, clippy::too_many_lines)]
 fn deterministic_nmf(
     tfidf: &[Vec<f64>],
     vocab: &[String],
@@ -138,31 +138,77 @@ fn deterministic_nmf(
         }
     }
     let eps = 1e-9;
+    let mut wh = vec![0.0_f64; n_docs * n_terms];
+    let mut num_h = vec![0.0_f64; k_eff * n_terms];
+    let mut den_h = vec![0.0_f64; k_eff * n_terms];
+    let mut num_w = vec![0.0_f64; n_docs * k_eff];
+    let mut den_w = vec![0.0_f64; n_docs * k_eff];
+
     for _ in 0..iters {
-        // Update H
-        for t in 0..k_eff {
+        // Precompute WH once before updating H (identical math, avoids k_eff inner loop per term).
+        for (d, w_row) in w.iter().enumerate() {
+            let base = d * n_terms;
             for v in 0..n_terms {
-                let mut num = 0.0_f64;
-                let mut den = 0.0_f64;
-                for d in 0..n_docs {
-                    let wh: f64 = (0..k_eff).map(|j| w[d][j] * h[j][v]).sum();
-                    num += w[d][t] * tfidf[d][v];
-                    den += w[d][t] * wh;
+                let mut s = 0.0_f64;
+                for (j, h_row) in h.iter().enumerate() {
+                    s += w_row[j] * h_row[v];
                 }
-                h[t][v] *= num / (den + eps);
+                wh[base + v] = s;
             }
         }
-        // Update W
-        for d in 0..n_docs {
-            for t in 0..k_eff {
-                let mut num = 0.0_f64;
-                let mut den = 0.0_f64;
+        num_h.fill(0.0);
+        den_h.fill(0.0);
+        for (d, w_row) in w.iter().enumerate() {
+            let base = d * n_terms;
+            for (t, &wdt) in w_row.iter().enumerate() {
+                let h_off = t * n_terms;
                 for v in 0..n_terms {
-                    let wh: f64 = (0..k_eff).map(|j| w[d][j] * h[j][v]).sum();
-                    num += tfidf[d][v] * h[t][v];
-                    den += wh * h[t][v];
+                    let x = tfidf[d][v];
+                    if x != 0.0 {
+                        num_h[h_off + v] += wdt * x;
+                    }
+                    den_h[h_off + v] += wdt * wh[base + v];
                 }
-                w[d][t] *= num / (den + eps);
+            }
+        }
+        for (t, h_row) in h.iter_mut().enumerate() {
+            let h_off = t * n_terms;
+            for (v, val) in h_row.iter_mut().enumerate() {
+                *val *= num_h[h_off + v] / (den_h[h_off + v] + eps);
+            }
+        }
+
+        // Recompute WH once before updating W.
+        for (d, w_row) in w.iter().enumerate() {
+            let base = d * n_terms;
+            for v in 0..n_terms {
+                let mut s = 0.0_f64;
+                for (j, h_row) in h.iter().enumerate() {
+                    s += w_row[j] * h_row[v];
+                }
+                wh[base + v] = s;
+            }
+        }
+        num_w.fill(0.0);
+        den_w.fill(0.0);
+        for (d, tf_row) in tfidf.iter().enumerate() {
+            let base = d * n_terms;
+            let w_off = d * k_eff;
+            for (v, &x) in tf_row.iter().enumerate() {
+                let wh_dv = wh[base + v];
+                for (t, h_row) in h.iter().enumerate() {
+                    let htv = h_row[v];
+                    if x != 0.0 {
+                        num_w[w_off + t] += x * htv;
+                    }
+                    den_w[w_off + t] += wh_dv * htv;
+                }
+            }
+        }
+        for (d, w_row) in w.iter_mut().enumerate() {
+            let w_off = d * k_eff;
+            for (t, val) in w_row.iter_mut().enumerate() {
+                *val *= num_w[w_off + t] / (den_w[w_off + t] + eps);
             }
         }
     }

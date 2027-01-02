@@ -187,12 +187,24 @@ pub fn compute_lsa_embeddings(records: &[CorpusRecord], dims: usize, max_vocab: 
         let mut u = vec![0.0_f64; n_docs];
         for _ in 0..24 {
             for (i, row) in residual.iter().enumerate() {
-                u[i] = row.iter().zip(&v).map(|(a, b)| a * b).sum();
+                let mut sum = 0.0_f64;
+                for (&val, &vj) in row.iter().zip(&v) {
+                    if val != 0.0 {
+                        sum += val * vj;
+                    }
+                }
+                u[i] = sum;
             }
             let mut next_v = vec![0.0_f64; n_terms];
             for (i, row) in residual.iter().enumerate() {
+                let ui = u[i];
+                if ui == 0.0 {
+                    continue;
+                }
                 for (j, &val) in row.iter().enumerate() {
-                    next_v[j] += val * u[i];
+                    if val != 0.0 {
+                        next_v[j] += val * ui;
+                    }
                 }
             }
             let nv = norm(&next_v);
