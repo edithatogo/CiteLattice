@@ -169,4 +169,21 @@ fn exports_standard_csl_json_roundtrip() {
     );
     assert_eq!(reingested.records[0].keywords, vec!["health", "equity"]);
     assert_eq!(reingested.records[0].citation_count, Some(14));
+
+    // Cover optional abstract, default type ("article"), and blank-ID rejection
+    let mut extra = reingested.records[0].clone();
+    extra.id = "w2".to_owned();
+    extra.document_type = None;
+    extra.abstract_text = Some("Summary text.".to_owned());
+    let extra_out = export_csl_json(&[extra]).expect("export extra");
+    let extra_val: serde_json::Value = serde_json::from_slice(&extra_out).expect("json");
+    assert_eq!(extra_val[0]["type"].as_str(), Some("article"));
+    assert_eq!(extra_val[0]["abstract"].as_str(), Some("Summary text."));
+
+    let mut blank = reingested.records[0].clone();
+    blank.id = "   ".to_owned();
+    assert_eq!(
+        export_csl_json(&[blank]),
+        Err(CorpusError::InvalidIdentifier(1))
+    );
 }
