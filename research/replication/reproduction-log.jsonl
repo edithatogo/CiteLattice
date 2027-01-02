@@ -45,3 +45,4 @@
 {"task": "R04", "path": "research/innovation-voi/empirical-protocol.json", "sha256": "85df0431e25de9d0a504c7f3327940a0a3490f9ee11fb4c0d4f72ea8e8234328", "bytes": 1316, "status": "verified_present"}
 {"task": "R04", "path": "research/innovation-voi/empirical-results.parquet", "sha256": "347c100da729e0f74b010a280f46289d3534b2b55efb1aaaebeaa5a2ce439c8e", "bytes": 1933, "status": "verified_present"}
 {"task": "E04", "path": ".github/workflows/coverage.yml", "sha256": "c37d00b182ce8ff52c9821dcc6db39aeac0cf183cc676931bb24089e2543219a", "bytes": 1666, "status": "verified_present"}
+{"task": "standards-alignment", "path": ".github/workflows/coverage.yml", "prior_sha256": "c37d00b182ce8ff52c9821dcc6db39aeac0cf183cc676931bb24089e2543219a", "sha256": "ead506bcb83d54fca61721332cacf5e77cd20822806b5b9227ee7100d217e116", "bytes": 1469, "status": "updated_gha_ban_step_security"}

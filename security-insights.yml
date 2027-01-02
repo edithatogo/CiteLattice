@@ -1,0 +1,35 @@
+header:
+  schema-version: 2.2.0
+  last-updated: '2027-01-02'
+  last-reviewed: '2027-01-02'
+  url: https://github.com/edithatogo/CiteLattice/blob/main/security-insights.yml
+  comment: |
+    Machine-readable security posture snapshot for CiteLattice.
+
+project:
+  name: CiteLattice
+  administrators:
+    - name: Dylan Mordaunt
+      primary: true
+  repositories:
+    - name: CiteLattice
+      url: https://github.com/edithatogo/CiteLattice
+      comment: Contract-first, Rust-native bibliometrics, scientometrics, and research-system mapping.
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+
+repository:
+  url: https://github.com/edithatogo/CiteLattice
+  status: active
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  security:
+    assessments:
+      self:
+        comment: |
+          Automated evidence is published through CodeQL, OpenSSF Scorecard,
+          zizmor/ast-grep workflow security linting, Presidio/Gitleaks privacy
+          and secret scanning, cargo-deny dependency policy checks, bounded
+          fuzzing, LLVM coverage, and schema-validated verification receipts.
+          Scientific and human/legal claims remain explicitly evidence-gated.

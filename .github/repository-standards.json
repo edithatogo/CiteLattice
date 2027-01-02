@@ -1,0 +1,31 @@
+{
+  "schema_version": 3,
+  "repository": "edithatogo/CiteLattice",
+  "profile": "rust",
+  "upstream": {
+    "repository": "edithatogo/repository-standards",
+    "revision": "d436cc8815d818d9a5c231cd844c591266502ea4"
+  },
+  "dependency_provider": "renovate",
+  "automatic_merge": false,
+  "research_data_upload": false,
+  "paid_compute": false,
+  "new_credentials": false,
+  "harness": {
+    "command": "make verify",
+    "driver": "scripts/verify_harness.py",
+    "receipt_schema": "contracts/json-schema/verification-receipt.v1.schema.json",
+    "upstream_schema": "schemas/verification-receipt.schema.json",
+    "schema_sha256": "ec2b6902a68328527b1d65e008a98874ca4103015a7535fda989a173b60d6c2e"
+  },
+  "workflows": {
+    "scorecard": ".github/workflows/scorecard.yml",
+    "zizmor": ".github/workflows/zizmor.yml",
+    "privacy_secrets": ".github/workflows/privacy-secrets.yml",
+    "rust_dependency_policy": ".github/workflows/rust-dependency-policy.yml",
+    "offline_ai_security": ".github/workflows/offline-ai-security.yml",
+    "merge_conflict_reconcile": ".github/workflows/merge-conflict-reconcile.yml",
+    "local_agent_maintenance": ".github/workflows/local-agent-maintenance.yml"
+  },
+  "security_insights": "security-insights.yml"
+}
