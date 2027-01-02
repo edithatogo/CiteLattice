@@ -1,0 +1,62 @@
+{
+  "queries": [
+    {
+      "file": "openalex.json",
+      "url": "https://api.openalex.org/works?search=%28%22bibliometric%22+OR+%22scientometric%22+OR+%22science+mapping%22%29+%28software+OR+package+OR+toolbox+OR+toolkit+OR+%22R+package%22+OR+%22Python+library%22%29&per-page=150&sort=cited_by_count%3Adesc&select=id%2Cdoi%2Ctitle%2Cpublication_year%2Ccited_by_count%2Cauthorships%2Cprimary_location%2Ctype",
+      "http_status": 200,
+      "bytes": 1492695,
+      "sha256": "264e836069f1632b0b99b7e1c52bd3456f55cd63ad77d1c2806a8258dfbe2298",
+      "fetched_at": "2027-01-02T01:07:07.745779+00:00"
+    },
+    {
+      "file": "europepmc.json",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28TITLE_ABS%3A%22bibliometric%22+OR+TITLE_ABS%3A%22scientometric%22+OR+TITLE_ABS%3A%22science+mapping%22%29+AND+%28TITLE_ABS%3A%22software%22+OR+TITLE_ABS%3A%22package%22+OR+TITLE_ABS%3A%22toolbox%22+OR+TITLE_ABS%3A%22toolkit%22%29&format=json&pageSize=150&sort=CITED+desc",
+      "http_status": 200,
+      "bytes": 123866,
+      "sha256": "dcf1d6c9706966a4e606f70e4e25eb9fed707003bb5229d4e61eda2eeb6a842b",
+      "fetched_at": "2027-01-02T01:07:13.432016+00:00"
+    },
+    {
+      "file": "crossref.json",
+      "url": "https://api.crossref.org/works?query.title=bibliometric+software+package+science+mapping+scientometric&rows=120&sort=is-referenced-by-count&order=desc&select=DOI%2Ctitle%2Cauthor%2Cissued%2Ccontainer-title%2Cis-referenced-by-count%2Ctype",
+      "http_status": 200,
+      "bytes": 215136,
+      "sha256": "1ddb66353f7094dc7aaf3732348b73c674ff92126da042448029a9835d1af7b5",
+      "fetched_at": "2027-01-02T01:07:18.245638+00:00"
+    },
+    {
+      "file": "pubmed_esearch.json",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%28bibliometr%2A%5Btiab%5D+OR+scientometr%2A%5Btiab%5D+OR+%22science+mapping%22%5Btiab%5D%29+AND+%28software%5Btiab%5D+OR+package%5Btiab%5D+OR+toolbox%5Btiab%5D+OR+toolkit%5Btiab%5D%29&retmax=100&retmode=json&sort=relevance",
+      "http_status": 200,
+      "bytes": 1498,
+      "sha256": "2087986d95ac942cfa529ab00a7a50fc93beec178ba0b9f86048ab6b68d992f2",
+      "fetched_at": "2027-01-02T01:07:19.561472+00:00"
+    },
+    {
+      "file": "pubmed_esummary.json",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=32471384%2C37701893%2C32730218%2C34574372%2C35149018%2C35757702%2C36554429%2C39693182%2C38032908%2C30457131%2C37693657%2C35646754%2C40303952%2C38934020%2C36128279%2C41962389%2C38318410%2C42130058%2C41211053%2C39945697%2C35068411%2C33472705%2C41465912%2C41994826%2C39269514%2C36203683%2C39693185%2C27122644%2C37427105%2C33573904%2C30857143%2C35024296%2C36358380%2C38758456%2C37799591%2C39963238%2C38240561%2C35602732%2C30301209%2C35663729%2C39181241%2C40896021%2C36172378%2C37387233%2C35410037%2C39538318%2C37223047%2C36591291%2C37207960%2C35808687%2C38738461%2C38304815%2C36292388%2C39370859%2C37167883%2C39664360%2C33500780%2C36937736%2C39861333%2C33836752%2C42226684%2C39654183%2C38362196%2C40306662%2C38410606%2C37933296%2C36482644%2C38596686%2C40151558%2C36388910%2C36293702%2C39280255%2C36209843%2C41941519%2C39040409%2C38283088%2C35065547%2C36057064%2C38335453%2C37795362%2C34391874%2C36464784%2C40486241%2C40130728%2C40856530%2C33841643%2C38873353%2C33134490%2C36268031%2C40654535%2C37680449%2C36548657%2C39973764%2C32355809%2C36496722%2C38994154%2C37483705%2C39529465%2C37596295%2C36556286&retmode=json",
+      "http_status": 200,
+      "bytes": 190022,
+      "sha256": "378dcaf1254b7c3ba4ba0ad2e4ce69cdd3d898d9efd2e1efc3bc2b331840902c",
+      "fetched_at": "2027-01-02T01:07:22.049971+00:00"
+    }
+  ],
+  "counts": {
+    "openalex": {
+      "total_hits": 327726,
+      "retrieved": 150
+    },
+    "europe_pmc": {
+      "total_hits": 5549,
+      "retrieved": 150
+    },
+    "crossref": {
+      "total_hits": 1407166,
+      "retrieved": 120
+    },
+    "pubmed": {
+      "total_hits": 5132,
+      "retrieved": 100
+    }
+  }
+}

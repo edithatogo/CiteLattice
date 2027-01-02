@@ -225,3 +225,54 @@ pub fn analyze_extended_citations(
         rpys: compute_rpys(reference_years),
     }
 }
+
+/// Multi-RPYS row stratifying reference-year counts and deviations by citing year (`CRExplorer`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MultiRpysRow {
+    /// Publication year of the citing records.
+    pub citing_year: i32,
+    /// Extracted publication year of the cited references (`1800..=2100`).
+    pub cited_year: i32,
+    /// Number of reference assertions in `(citing_year, cited_year)`.
+    pub count: u64,
+    /// Deviation from the 5-year rolling median within `citing_year`.
+    pub deviation_from_median: f64,
+}
+
+/// Compute Multi-RPYS matrix (`citing_year × cited_year`) by reusing [`compute_rpys`].
+#[must_use]
+pub fn compute_multi_rpys(records: &[CorpusRecord]) -> Vec<MultiRpysRow> {
+    let mut by_citing = BTreeMap::<i32, Vec<i32>>::new();
+    for r in records {
+        let Some(cy) = r.publication_year else {
+            continue;
+        };
+        let entry = by_citing.entry(cy).or_default();
+        for raw_ref in &r.references {
+            for token in raw_ref.split(|c: char| !c.is_ascii_digit()) {
+                if token.len() == 4
+                    && let Ok(yr) = token.parse::<i32>()
+                    && (1800..=2100).contains(&yr)
+                {
+                    entry.push(yr);
+                    break;
+                }
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for (citing_year, ref_years) in by_citing {
+        if ref_years.is_empty() {
+            continue;
+        }
+        for row in compute_rpys(&ref_years) {
+            out.push(MultiRpysRow {
+                citing_year,
+                cited_year: row.year,
+                count: row.count,
+                deviation_from_median: row.deviation_from_median,
+            });
+        }
+    }
+    out
+}

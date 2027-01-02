@@ -1065,3 +1065,63 @@ pub fn build_scatter_projection_scene(
     });
     Ok(wrap_scene("scatter_projection", svg, vega_lite))
 }
+
+/// One row of a three-column Sankey (`left -> middle -> right`, `bibliometrix::threeFieldsPlot`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ThreeFieldFlow {
+    /// Left column label (e.g. institution).
+    pub left: String,
+    /// Middle column label (e.g. keyword/theme).
+    pub middle: String,
+    /// Right column label (e.g. source/journal).
+    pub right: String,
+    /// Positive flow weight.
+    pub weight: u64,
+}
+
+/// Build an XML-escaped three-fields Sankey scene (`left -> middle -> right`).
+///
+/// # Errors
+/// Returns [`SceneError::Denied`] when export is not authorised.
+pub fn build_three_fields_sankey_scene(
+    title: &str,
+    flows: &[ThreeFieldFlow],
+    approval: ExportApproval,
+) -> Result<GenericScene, SceneError> {
+    check_approval(approval)?;
+    let height = 100_usize.max(60 + flows.len() * 26);
+    let safe_title = xml_escape(title);
+    let mut svg = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 {height}\" role=\"img\" aria-label=\"{safe_title}\"><title>{safe_title}</title>"
+    );
+    let mut data = Vec::with_capacity(flows.len());
+    for (i, f) in flows.iter().enumerate() {
+        let y = 44 + i * 26;
+        let sl = xml_escape(&f.left);
+        let sm = xml_escape(&f.middle);
+        let sr = xml_escape(&f.right);
+        let sw = (f.weight.clamp(1, 10)) as usize;
+        let _ = write!(
+            svg,
+            "<g data-row-key=\"{sl}-&gt;{sm}-&gt;{sr}\"><line x1=\"180\" y1=\"{y}\" x2=\"340\" y2=\"{y}\" stroke=\"#2a6f97\" stroke-width=\"{sw}\" opacity=\"0.65\"/><line x1=\"380\" y1=\"{y}\" x2=\"540\" y2=\"{y}\" stroke=\"#2a9d8f\" stroke-width=\"{sw}\" opacity=\"0.65\"/><text x=\"12\" y=\"{}\" font-size=\"10\">{sl}</text><text x=\"360\" y=\"{}\" font-size=\"10\" text-anchor=\"middle\">{sm}</text><text x=\"550\" y=\"{}\" font-size=\"10\">{sr}</text></g>",
+            y + 3,
+            y + 3,
+            y + 3
+        );
+        data.push(
+            json!({"left": f.left, "middle": f.middle, "right": f.right, "weight": f.weight}),
+        );
+    }
+    svg.push_str("</svg>");
+    let vega_lite = json!({
+        "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+        "title": title,
+        "data": {"values": data},
+        "mark": "rule",
+        "encoding": {
+            "y": {"field": "middle", "type": "nominal"},
+            "size": {"field": "weight", "type": "quantitative"}
+        }
+    });
+    Ok(wrap_scene("three_fields_sankey", svg, vega_lite))
+}

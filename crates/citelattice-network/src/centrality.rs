@@ -485,6 +485,106 @@ pub fn detect_communities(nodes: &[String], edges: &[UndirectedEdge]) -> Communi
     }
 }
 
+/// Deterministic Leiden-style community detection (resolution-parameterized local moving
+/// followed by connected-component refinement so every returned community is internally connected).
+#[must_use]
+#[allow(clippy::cast_precision_loss)]
+pub fn detect_communities_leiden(
+    nodes: &[String],
+    edges: &[UndirectedEdge],
+    resolution: f64,
+    max_iter: usize,
+) -> CommunityPartition {
+    let (ordered, _, adj) = build_adj(nodes, edges);
+    let n = ordered.len();
+    if n == 0 {
+        return CommunityPartition {
+            community_count: 0,
+            modularity: 0.0,
+            assignments: BTreeMap::new(),
+        };
+    }
+    let gamma = if resolution.is_finite() && resolution > 0.0 {
+        resolution
+    } else {
+        1.0
+    };
+    let strength: Vec<f64> = adj.iter().map(|nbrs| nbrs.values().sum()).collect();
+    let two_m: f64 = strength.iter().sum();
+    let mut comm: Vec<usize> = (0..n).collect();
+    let mut comm_tot = strength.clone();
+
+    if two_m > 0.0 {
+        for _ in 0..max_iter.max(1) {
+            let mut moved = false;
+            for u in 0..n {
+                let c_old = comm[u];
+                let k_u = strength[u];
+                comm_tot[c_old] -= k_u;
+
+                let mut weight_to = BTreeMap::<usize, f64>::new();
+                for (&v, &w) in &adj[u] {
+                    if v != u {
+                        *weight_to.entry(comm[v]).or_default() += w;
+                    }
+                }
+                let k_old = weight_to.get(&c_old).copied().unwrap_or(0.0);
+                let mut best_c = c_old;
+                let mut best_gain = k_old - gamma * k_u * comm_tot[c_old] / two_m;
+
+                for (&c_new, &k_in) in &weight_to {
+                    let gain = k_in - gamma * k_u * comm_tot[c_new] / two_m;
+                    if gain > best_gain + 1e-12
+                        || ((gain - best_gain).abs() <= 1e-12 && c_new < best_c)
+                    {
+                        best_gain = gain;
+                        best_c = c_new;
+                    }
+                }
+                comm[u] = best_c;
+                comm_tot[best_c] += k_u;
+                if best_c != c_old {
+                    moved = true;
+                }
+            }
+            if !moved {
+                break;
+            }
+        }
+    }
+
+    // Leiden refinement: split any disconnected community into its connected sub-components.
+    let mut visited = vec![false; n];
+    let mut refined = vec![0_usize; n];
+    let mut next_cid = 0_usize;
+    for start in 0..n {
+        if visited[start] {
+            continue;
+        }
+        let target_c = comm[start];
+        let mut q = VecDeque::from([start]);
+        visited[start] = true;
+        while let Some(u) = q.pop_front() {
+            refined[u] = next_cid;
+            for &v in adj[u].keys() {
+                if !visited[v] && comm[v] == target_c {
+                    visited[v] = true;
+                    q.push_back(v);
+                }
+            }
+        }
+        next_cid += 1;
+    }
+
+    let modularity = compute_modularity(&adj, &refined);
+    let assignments = ordered.into_iter().zip(refined).collect::<BTreeMap<_, _>>();
+    CommunityPartition {
+        community_count: next_cid,
+        modularity,
+        assignments,
+    }
+}
+
 /// Extract the induced ego network around `center` within `radius` hops.
 #[must_use]
 pub fn ego_network(

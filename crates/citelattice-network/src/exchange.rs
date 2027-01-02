@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 
 use serde_json::json;
 
+use crate::NetworkError;
 use crate::centrality::UndirectedEdge;
 
 fn xml_escape(input: &str) -> String {
@@ -105,4 +106,50 @@ pub fn to_graph_json(graph_id: &str, nodes: &[String], edges: &[UndirectedEdge])
         "edges": edges.iter().map(|e| json!({"source": idx[&e.a], "target": idx[&e.b], "weight": e.weight})).collect::<Vec<_>>()
     });
     serde_json::to_string_pretty(&val).unwrap_or_else(|_| "{}".to_owned())
+}
+
+/// Export a weighted graph as canonical `VOSviewer` JSON (`network.items` + `network.links`).
+///
+/// # Errors
+/// Returns [`NetworkError::InvalidIdentifier`] if any edge weight is non-finite or non-positive.
+pub fn to_vosviewer_json(
+    nodes: &[String],
+    edges: &[UndirectedEdge],
+    clusters: Option<&BTreeMap<String, usize>>,
+) -> Result<String, NetworkError> {
+    for e in edges {
+        if !e.weight.is_finite() || e.weight <= 0.0 {
+            return Err(NetworkError::InvalidIdentifier);
+        }
+    }
+    let (ordered, idx) = dense_nodes(nodes, edges);
+    let items: Vec<_> = ordered
+        .iter()
+        .enumerate()
+        .map(|(i, label)| {
+            let cluster = clusters.and_then(|m| m.get(label).copied()).unwrap_or(0) + 1;
+            json!({
+                "id": i + 1,
+                "label": label,
+                "cluster": cluster,
+            })
+        })
+        .collect();
+    let links: Vec<_> = edges
+        .iter()
+        .map(|e| {
+            json!({
+                "source_id": idx[&e.a] + 1,
+                "target_id": idx[&e.b] + 1,
+                "strength": e.weight,
+            })
+        })
+        .collect();
+    let payload = json!({
+        "network": {
+            "items": items,
+            "links": links,
+        }
+    });
+    serde_json::to_string_pretty(&payload).map_err(|_| NetworkError::InvalidIdentifier)
 }

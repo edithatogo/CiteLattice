@@ -1,0 +1,26 @@
+{
+  "schema_version": "org.searchright.compiled-strategy.v1",
+  "strategy_id": "bibliometric-software-landscape-v1",
+  "dialect": "europe_pmc",
+  "query": "(((TITLE:bibliometric* OR ABSTRACT:bibliometric*) OR (TITLE:scientometric* OR ABSTRACT:scientometric*) OR (TITLE:\"science mapping\" OR ABSTRACT:\"science mapping\")) AND ((TITLE:software OR ABSTRACT:software) OR (TITLE:package OR ABSTRACT:package) OR (TITLE:toolbox OR ABSTRACT:toolbox) OR (TITLE:toolkit OR ABSTRACT:toolkit) OR (TITLE:\"R package\" OR ABSTRACT:\"R package\") OR (TITLE:\"Python library\" OR ABSTRACT:\"Python library\")))",
+  "warnings": [
+    {
+      "code": "translation.target_differs_from_declared_dialect",
+      "message": "The requested target differs from the strategy's declared dialect; a human must review the translation.",
+      "review_required": true
+    },
+    {
+      "code": "translation.restrictions.manual",
+      "message": "Language/publication-type restrictions require source-specific validation and were not silently appended.",
+      "review_required": true
+    }
+  ],
+  "fidelity": "degraded",
+  "review_required": true,
+  "loss_codes": [
+    "translation.target_differs_from_declared_dialect",
+    "translation.restrictions.manual"
+  ],
+  "compilation_hash": "0b5e9be60d7f5b40b44c1a46d7cf1e2a23530efb1ad1d6d1aed7fa2543b596ee",
+  "compiler_version": "evidence-search-compiler/0.1.0"
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://citelattice.org/schemas/bibliometric-feature-matrix.v1.schema.json",
+  "title": "Bibliometric Software Feature Matrix",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_from_commit", "tools", "capabilities"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "generated_from_commit": { "type": "string", "minLength": 7 },
+    "tools": {
+      "type": "array",
+      "minItems": 13,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 18,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "capability", "citelattice_symbol", "support"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^CAP-[0-9]{2}$" },
+          "capability": { "type": "string", "minLength": 1 },
+          "citelattice_symbol": { "type": ["string", "null"] },
+          "support": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["native", "partial", "absent", "excluded"]
+            }
+          }
+        }
+      }
+    }
+  }
+}
