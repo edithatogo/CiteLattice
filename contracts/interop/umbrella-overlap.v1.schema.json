@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/CiteLattice/contracts/interop/umbrella-overlap.v1.schema.json",
+  "title": "CiteLattice Umbrella Review Overlap Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "review_count",
+    "unique_primary_studies",
+    "total_study_occurrences",
+    "cca",
+    "overlap_band",
+    "pairwise_overlaps",
+    "repeated_studies"
+  ],
+  "properties": {
+    "schema_version": { "const": "org.citelattice.umbrella-overlap.v1" },
+    "review_count": { "type": "integer", "minimum": 0 },
+    "unique_primary_studies": { "type": "integer", "minimum": 0 },
+    "total_study_occurrences": { "type": "integer", "minimum": 0 },
+    "cca": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "overlap_band": {
+      "anyOf": [
+        { "enum": ["slight", "moderate", "high", "very_high"] },
+        { "type": "null" }
+      ]
+    },
+    "pairwise_overlaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["review_a", "review_b", "shared_studies", "jaccard", "pairwise_cca"],
+        "properties": {
+          "review_a": { "type": "string", "minLength": 1 },
+          "review_b": { "type": "string", "minLength": 1 },
+          "shared_studies": { "type": "integer", "minimum": 0 },
+          "jaccard": { "type": "number", "minimum": 0, "maximum": 1 },
+          "pairwise_cca": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "repeated_studies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["study_id", "review_count", "review_ids"],
+        "properties": {
+          "study_id": { "type": "string", "minLength": 1 },
+          "review_count": { "type": "integer", "minimum": 2 },
+          "review_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    }
+  }
+}

@@ -597,3 +597,139 @@ pub fn export_csl_json(records: &[CorpusRecord]) -> Result<Vec<u8>, CorpusError>
     }
     serde_json::to_vec_pretty(&Value::Array(items)).map_err(|_| CorpusError::Malformed(0))
 }
+
+/// Result of partitioning an ingested corpus using an `ASReview` screening-label CSV export.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AsreviewPartition {
+    /// Records labeled included (`1`, `true`, `include`, `included`).
+    pub included: Vec<CorpusRecord>,
+    /// Records labeled excluded (`0`, `false`, `exclude`, `excluded`).
+    pub excluded: Vec<CorpusRecord>,
+    /// Records left unlabeled or absent from the screening CSV.
+    pub unlabeled: Vec<CorpusRecord>,
+    /// Label identifiers present in the CSV that matched no corpus record.
+    pub unmatched_label_ids: Vec<String>,
+}
+
+fn split_simple_csv_row(line: &str) -> Vec<String> {
+    let mut fields = Vec::new();
+    let mut current = String::new();
+    let mut in_quotes = false;
+    let mut chars = line.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '"' => {
+                if in_quotes && chars.peek() == Some(&'"') {
+                    current.push('"');
+                    chars.next();
+                } else {
+                    in_quotes = !in_quotes;
+                }
+            }
+            ',' if !in_quotes => {
+                fields.push(current.trim().to_owned());
+                current.clear();
+            }
+            other => current.push(other),
+        }
+    }
+    fields.push(current.trim().to_owned());
+    fields
+}
+
+/// Partition an [`IngestedCorpus`] by an ASReview-compatible screening-label CSV export.
+///
+/// Recognises ID columns (`record_id`, `id`, `csl_id`, `doi`) and label columns
+/// (`included`, `asreview_label`, `label`) case-insensitively, matching records by
+/// exact `id` or normalised `doi`.
+///
+/// # Errors
+/// Returns [`CorpusError::TooLarge`] when CSV bytes exceed [`DEFAULT_MAX_CORPUS_BYTES`]
+/// or [`CorpusError::Malformed`] when UTF-8 decoding or required headers are missing.
+pub fn partition_by_asreview_labels_csv(
+    corpus: &IngestedCorpus,
+    csv_bytes: &[u8],
+) -> Result<AsreviewPartition, CorpusError> {
+    if csv_bytes.len() > DEFAULT_MAX_CORPUS_BYTES {
+        return Err(CorpusError::TooLarge);
+    }
+    let text = std::str::from_utf8(csv_bytes).map_err(|_| CorpusError::Malformed(0))?;
+    let mut lines = text.lines().filter(|l| !l.trim().is_empty());
+    let Some(header_line) = lines.next() else {
+        return Err(CorpusError::Malformed(0));
+    };
+    let headers: Vec<String> = split_simple_csv_row(header_line)
+        .into_iter()
+        .map(|h| h.trim().to_ascii_lowercase())
+        .collect();
+    let Some(id_col) = headers
+        .iter()
+        .position(|h| matches!(h.as_str(), "record_id" | "id" | "csl_id" | "doi"))
+    else {
+        return Err(CorpusError::Malformed(0));
+    };
+    let Some(label_col) = headers
+        .iter()
+        .position(|h| matches!(h.as_str(), "included" | "asreview_label" | "label"))
+    else {
+        return Err(CorpusError::Malformed(0));
+    };
+
+    let mut labels_by_key: std::collections::BTreeMap<String, Option<bool>> =
+        std::collections::BTreeMap::new();
+    let mut raw_keys_order: Vec<(String, String)> = Vec::new();
+    for line in lines {
+        let cols = split_simple_csv_row(line);
+        let Some(raw_id) = cols.get(id_col).filter(|s| !s.is_empty()) else {
+            continue;
+        };
+        let norm_id = clean_doi(raw_id).unwrap_or_else(|| raw_id.to_ascii_lowercase());
+        let label = cols.get(label_col).map(|s| s.trim().to_ascii_lowercase());
+        let decision = match label.as_deref() {
+            Some("1" | "true" | "include" | "included") => Some(true),
+            Some("0" | "false" | "exclude" | "excluded") => Some(false),
+            Some("" | "unlabeled" | "unlabelled") | None => None,
+            Some(_) => return Err(CorpusError::Malformed(raw_keys_order.len() + 2)),
+        };
+        labels_by_key.insert(norm_id.clone(), decision);
+        raw_keys_order.push((raw_id.clone(), norm_id));
+    }
+
+    let mut matched = BTreeSet::new();
+    let mut included = Vec::new();
+    let mut excluded = Vec::new();
+    let mut unlabeled = Vec::new();
+    for rec in &corpus.records {
+        let id_key = rec.id.trim().to_ascii_lowercase();
+        let doi_key = rec.doi.as_deref().and_then(clean_doi);
+        let hit = if let Some(val) = labels_by_key.get(&id_key) {
+            matched.insert(id_key);
+            Some(*val)
+        } else if let Some(ref dk) = doi_key
+            && let Some(val) = labels_by_key.get(dk)
+        {
+            matched.insert(dk.clone());
+            Some(*val)
+        } else {
+            None
+        };
+        match hit {
+            Some(Some(true)) => included.push(rec.clone()),
+            Some(Some(false)) => excluded.push(rec.clone()),
+            Some(None) | None => unlabeled.push(rec.clone()),
+        }
+    }
+
+    let unmatched_label_ids: Vec<String> = raw_keys_order
+        .into_iter()
+        .filter(|(_, norm)| !matched.contains(norm))
+        .map(|(raw, _)| raw)
+        .collect();
+
+    Ok(AsreviewPartition {
+        included,
+        excluded,
+        unlabeled,
+        unmatched_label_ids,
+    })
+}

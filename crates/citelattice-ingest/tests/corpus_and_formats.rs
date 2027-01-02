@@ -3,7 +3,7 @@ use std::io::Cursor;
 
 use citelattice_ingest::corpus::{
     CorpusError, CorpusLimits, export_csl_json, parse_csl_json, parse_searchright_jsonl,
-    parse_searchright_pybibx_json,
+    parse_searchright_pybibx_json, partition_by_asreview_labels_csv,
 };
 use citelattice_ingest::formats::{parse_bibtex, parse_ris, parse_wos_tagged};
 
@@ -185,5 +185,29 @@ fn exports_standard_csl_json_roundtrip() {
     assert_eq!(
         export_csl_json(&[blank]),
         Err(CorpusError::InvalidIdentifier(1))
+    );
+}
+
+#[test]
+fn partitions_corpus_by_asreview_labels_csv() {
+    let raw = br#"[
+        {"id": "r1", "type": "article", "DOI": "10.1000/one", "title": "Keep"},
+        {"id": "r2", "type": "article", "DOI": "10.1000/two", "title": "Drop"},
+        {"id": "r3", "type": "article", "title": "Pending"}
+    ]"#;
+    let corpus = parse_csl_json(raw, CorpusLimits::default()).expect("corpus");
+    let csv = b"record_id,included\nr1,1\nhttps://doi.org/10.1000/two,0\nmissing-99,1\n";
+    let part = partition_by_asreview_labels_csv(&corpus, csv).expect("partition");
+    assert_eq!(part.included.len(), 1);
+    assert_eq!(part.included[0].id, "r1");
+    assert_eq!(part.excluded.len(), 1);
+    assert_eq!(part.excluded[0].id, "r2");
+    assert_eq!(part.unlabeled.len(), 1);
+    assert_eq!(part.unlabeled[0].id, "r3");
+    assert_eq!(part.unmatched_label_ids, vec!["missing-99"]);
+
+    assert_eq!(
+        partition_by_asreview_labels_csv(&corpus, b"wrong,cols\n1,2\n"),
+        Err(CorpusError::Malformed(0))
     );
 }
