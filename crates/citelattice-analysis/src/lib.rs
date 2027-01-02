@@ -17,6 +17,7 @@ mod metrics;
 pub mod pybibx_workflows;
 mod stream;
 mod types;
+pub mod umbrella;
 mod validate;
 
 pub use identity::render_key;

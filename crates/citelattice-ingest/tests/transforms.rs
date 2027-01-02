@@ -18,7 +18,7 @@ fn rec(id: &str, year: i32, author: &str, journal: &str, doi: Option<&str>) -> C
         journal: Some(journal.to_owned()),
         doi: doi.map(str::to_owned),
         authors: vec![author.to_owned()],
-        affiliations: vec!["Cairns Hospital".to_owned()],
+        affiliations: vec!["Regional General Hospital".to_owned()],
         countries: vec!["AU".to_owned()],
         keywords: vec!["sepsis".to_owned()],
         keyword_plus: vec!["critical care".to_owned()],

@@ -245,3 +245,232 @@ pub fn write_voiage_decision_parquet(
     .map_err(|_| ExportError::Io)?;
     Ok(manifest)
 }
+
+/// Contract identifier for meta-analysis study-level evidence tables.
+pub const META_ANALYSIS_EVIDENCE_CONTRACT: &str = "org.citelattice.meta-analysis-evidence.v1";
+
+/// One verified study-outcome row prepared for downstream meta-analysis tools.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MetaAnalysisStudyRow {
+    /// Canonical study identifier.
+    pub study_id: String,
+    /// Optional normalised DOI.
+    pub doi: Option<String>,
+    /// Optional publication year.
+    pub publication_year: Option<i32>,
+    /// Outcome or endpoint label.
+    pub outcome_id: String,
+    /// Extracted point estimate (never imputed by `CiteLattice`).
+    pub point_estimate: Option<f64>,
+    /// Optional lower confidence interval bound.
+    pub ci_lower: Option<f64>,
+    /// Optional upper confidence interval bound.
+    pub ci_upper: Option<f64>,
+    /// Optional standard error.
+    pub standard_error: Option<f64>,
+    /// Optional sample size.
+    pub sample_size: Option<u64>,
+    /// Whether upstream `sourceright`/`citeweft` flagged caution, high RSE, or suppression.
+    pub caution_flag: bool,
+    /// SHA-256 digest of the source artifact bytes verified by `sourceright`.
+    pub source_sha256: String,
+    /// Verification status string emitted by `sourceright::quantitative`.
+    pub sourceright_status: String,
+}
+
+/// JSON handoff manifest accompanying `meta_analysis_evidence.parquet`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MetaAnalysisHandoffManifest {
+    /// Versioned contract identifier.
+    pub contract_id: String,
+    /// Relative Parquet artifact path.
+    pub parquet_path: String,
+    /// Lowercase SHA-256 of the Parquet file bytes.
+    pub parquet_sha256: String,
+    /// Lowercase SHA-256 of the upstream corpus input.
+    pub source_sha256: String,
+    /// RFC 3339 knowledge cutoff timestamp.
+    pub cutoff_rfc3339: String,
+    /// Mandatory disclaimer: `CiteLattice` never computes pooled effects or `RoB` scores.
+    pub statistical_pooling_disclaimer: String,
+    /// Total rows written.
+    pub row_count: u64,
+    /// Path to the written manifest file.
+    pub manifest_path: PathBuf,
+}
+
+/// Write typed `meta_analysis_evidence.parquet` and `meta-analysis-handoff.v1.json`.
+///
+/// # Errors
+/// Returns [`ExportError::Denied`] when export is not authorised, or I/O/Parquet errors.
+pub fn write_meta_analysis_evidence_parquet(
+    rows: &[MetaAnalysisStudyRow],
+    cutoff_rfc3339: &str,
+    source_sha256: &str,
+    dir: &Path,
+    approval: ExportApproval,
+) -> Result<MetaAnalysisHandoffManifest, ExportError> {
+    if approval != ExportApproval::Allowed {
+        return Err(ExportError::Denied);
+    }
+    fs::create_dir_all(dir).map_err(|_| ExportError::Io)?;
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("study_id", DataType::Utf8, false),
+        Field::new("doi", DataType::Utf8, true),
+        Field::new("publication_year", DataType::Int32, true),
+        Field::new("outcome_id", DataType::Utf8, false),
+        Field::new("point_estimate", DataType::Float64, true),
+        Field::new("ci_lower", DataType::Float64, true),
+        Field::new("ci_upper", DataType::Float64, true),
+        Field::new("standard_error", DataType::Float64, true),
+        Field::new("sample_size", DataType::UInt64, true),
+        Field::new("caution_flag", DataType::Boolean, false),
+        Field::new("source_sha256", DataType::Utf8, false),
+        Field::new("sourceright_status", DataType::Utf8, false),
+    ]));
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(StringArray::from(
+                rows.iter().map(|r| r.study_id.as_str()).collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(StringArray::from(
+                rows.iter().map(|r| r.doi.as_deref()).collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(Int32Array::from(
+                rows.iter().map(|r| r.publication_year).collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(StringArray::from(
+                rows.iter()
+                    .map(|r| r.outcome_id.as_str())
+                    .collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(Float64Array::from(
+                rows.iter().map(|r| r.point_estimate).collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(Float64Array::from(
+                rows.iter().map(|r| r.ci_lower).collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(Float64Array::from(
+                rows.iter().map(|r| r.ci_upper).collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(Float64Array::from(
+                rows.iter().map(|r| r.standard_error).collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(UInt64Array::from(
+                rows.iter().map(|r| r.sample_size).collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(arrow_array::BooleanArray::from(
+                rows.iter().map(|r| r.caution_flag).collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(StringArray::from(
+                rows.iter()
+                    .map(|r| r.source_sha256.as_str())
+                    .collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(StringArray::from(
+                rows.iter()
+                    .map(|r| r.sourceright_status.as_str())
+                    .collect::<Vec<_>>(),
+            )) as ArrayRef,
+        ],
+    )
+    .map_err(|_| ExportError::Parquet)?;
+    let parquet_path = dir.join("meta_analysis_evidence.parquet");
+    write_batch(&batch, &parquet_path)?;
+    let bytes = fs::read(&parquet_path).map_err(|_| ExportError::Io)?;
+    let manifest_path = dir.join("meta-analysis-handoff.v1.json");
+    let manifest = MetaAnalysisHandoffManifest {
+        contract_id: META_ANALYSIS_EVIDENCE_CONTRACT.to_owned(),
+        parquet_path: "meta_analysis_evidence.parquet".to_owned(),
+        parquet_sha256: digest(&bytes),
+        source_sha256: source_sha256.to_owned(),
+        cutoff_rfc3339: cutoff_rfc3339.to_owned(),
+        statistical_pooling_disclaimer:
+            "CiteLattice transports verified study-level rows only; statistical pooling and risk-of-bias scoring belong to downstream meta-analysis tools."
+                .to_owned(),
+        row_count: rows.len() as u64,
+        manifest_path: manifest_path.clone(),
+    };
+    fs::write(
+        &manifest_path,
+        serde_json::to_vec_pretty(&manifest).map_err(|_| ExportError::Encoding)?,
+    )
+    .map_err(|_| ExportError::Io)?;
+    Ok(manifest)
+}
+
+/// Write wide `voiage_nb_wide.parquet` (`sample_id` + one column per strategy) matching
+/// `voiage`'s native wide Polars `pl.DataFrame` `nb` layout directly.
+///
+/// # Errors
+/// Returns [`ExportError::Denied`] when export is not authorised, or I/O/Parquet errors.
+#[allow(clippy::too_many_arguments)]
+pub fn write_voiage_wide_nb_parquet(
+    rows: &[VoiageDecisionRow],
+    currency: &str,
+    time_horizon_years: f64,
+    evpi_reference: Option<f64>,
+    cutoff_rfc3339: &str,
+    source_sha256: &str,
+    dir: &Path,
+    approval: ExportApproval,
+) -> Result<VoiageHandoffManifest, ExportError> {
+    if approval != ExportApproval::Allowed {
+        return Err(ExportError::Denied);
+    }
+    fs::create_dir_all(dir).map_err(|_| ExportError::Io)?;
+    let mut strategies: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
+    let mut by_sample: std::collections::BTreeMap<u64, std::collections::BTreeMap<&str, f64>> =
+        std::collections::BTreeMap::new();
+    for r in rows {
+        strategies.insert(r.strategy_id.as_str());
+        by_sample
+            .entry(r.sample_id)
+            .or_default()
+            .insert(r.strategy_id.as_str(), r.net_benefit);
+    }
+    let strategy_list: Vec<&str> = strategies.into_iter().collect();
+    let mut fields = Vec::with_capacity(1 + strategy_list.len());
+    fields.push(Field::new("sample_id", DataType::UInt64, false));
+    for s in &strategy_list {
+        fields.push(Field::new(*s, DataType::Float64, true));
+    }
+    let schema = Arc::new(Schema::new(fields));
+    let sample_ids: Vec<u64> = by_sample.keys().copied().collect();
+    let mut columns: Vec<ArrayRef> = Vec::with_capacity(1 + strategy_list.len());
+    columns.push(Arc::new(UInt64Array::from(sample_ids.clone())) as ArrayRef);
+    for s in &strategy_list {
+        let vals: Vec<Option<f64>> = sample_ids
+            .iter()
+            .map(|sid| by_sample.get(sid).and_then(|m| m.get(s)).copied())
+            .collect();
+        columns.push(Arc::new(Float64Array::from(vals)) as ArrayRef);
+    }
+    let batch = RecordBatch::try_new(schema, columns).map_err(|_| ExportError::Parquet)?;
+    let parquet_path = dir.join("voiage_nb_wide.parquet");
+    write_batch(&batch, &parquet_path)?;
+    let bytes = fs::read(&parquet_path).map_err(|_| ExportError::Io)?;
+    let manifest_path = dir.join("voiage-wide-handoff.v1.json");
+    let manifest = VoiageHandoffManifest {
+        contract_id: VOIAGE_DECISION_CONTRACT.to_owned(),
+        parquet_path: "voiage_nb_wide.parquet".to_owned(),
+        parquet_sha256: digest(&bytes),
+        source_sha256: source_sha256.to_owned(),
+        cutoff_rfc3339: cutoff_rfc3339.to_owned(),
+        currency: currency.to_owned(),
+        time_horizon_years,
+        evpi_reference,
+        utility_disclaimer:
+            "Citation counts alone are never utilities or net benefits; explicit decision-maker payoffs are required."
+                .to_owned(),
+        row_count: sample_ids.len() as u64,
+        manifest_path: manifest_path.clone(),
+    };
+    fs::write(
+        &manifest_path,
+        serde_json::to_vec_pretty(&manifest).map_err(|_| ExportError::Encoding)?,
+    )
+    .map_err(|_| ExportError::Io)?;
+    Ok(manifest)
+}

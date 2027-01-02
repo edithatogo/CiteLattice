@@ -33,7 +33,7 @@ citelattice-ingest    citelattice-network    (petgraph, co-occurrence, centralit
 | `edithatogo/citeweft` | Upstream extraction | Pre-extracted abstracts/spans |
 | `edithatogo/innovate` | `CiteLattice` → Downstream | `innovate_signals.parquet` + `innovate-handoff.v1.json` (`innovate-signals.v1.schema.json`) |
 | `edithatogo/voiage` | `CiteLattice` → Downstream | `voiage_decision_inputs.parquet` + `voiage-handoff.v1.json` (`voiage-decision.v1.schema.json`) |
-| `edithatogo/careops` | Applied institutional consumer | CHHHS RIMS snapshot & Power BI Pro layer |
+| Downstream institutional consumers (external) | Applied institutional consumer | Downstream RIMS snapshot & BI reporting layer |
 
 ## 3. Core Scientific & Safety Invariants
 

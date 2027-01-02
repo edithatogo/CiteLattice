@@ -1,12 +1,15 @@
 //! End-to-end `Searchright -> CiteLattice -> Innovate & Voiage` Arrow/Parquet handoff tests.
 use std::fs::File;
 
+use arrow_array::RecordBatchReader;
 use citelattice_analysis::descriptive::analyze_corpus;
 use citelattice_analysis::forecast_decision::compute_evpi;
 use citelattice_export::ExportError;
 use citelattice_export::interop::{
-    INNOVATE_SIGNALS_CONTRACT, InnovateSignalRow, VOIAGE_DECISION_CONTRACT, VoiageDecisionRow,
-    write_innovate_signals_parquet, write_voiage_decision_parquet,
+    INNOVATE_SIGNALS_CONTRACT, InnovateSignalRow, META_ANALYSIS_EVIDENCE_CONTRACT,
+    MetaAnalysisStudyRow, VOIAGE_DECISION_CONTRACT, VoiageDecisionRow,
+    write_innovate_signals_parquet, write_meta_analysis_evidence_parquet,
+    write_voiage_decision_parquet, write_voiage_wide_nb_parquet,
 };
 use citelattice_ingest::ExportApproval;
 use citelattice_ingest::corpus::{CorpusLimits, parse_searchright_pybibx_json};
@@ -127,4 +130,66 @@ fn searchright_to_innovate_and_voiage_parquet_round_trip() {
     .expect("reader");
     let vtotal: usize = vreader.map(|b| b.expect("batch").num_rows()).sum();
     assert_eq!(vtotal, 4);
+
+    // Wide voiage net-benefit Parquet matching voiage's native Polars `nb` layout
+    let wide = write_voiage_wide_nb_parquet(
+        &vrows,
+        "AUD",
+        5.0,
+        Some(voi.evpi),
+        "2025-01-01T00:00:00Z",
+        &corpus.input_sha256,
+        tmp.path(),
+        ExportApproval::Allowed,
+    )
+    .expect("voiage wide parquet");
+    assert_eq!(wide.row_count, 2);
+    let wreader = ParquetRecordBatchReaderBuilder::try_new(
+        File::open(tmp.path().join(&wide.parquet_path)).expect("open wide"),
+    )
+    .expect("wide builder")
+    .build()
+    .expect("wide reader");
+    let wschema = wreader.schema();
+    assert_eq!(wschema.fields().len(), 3); // sample_id, fund_trial, status_quo
+    let wtotal: usize = wreader.map(|b| b.expect("batch").num_rows()).sum();
+    assert_eq!(wtotal, 2);
+
+    // Meta-analysis evidence Parquet
+    let mrows = vec![MetaAnalysisStudyRow {
+        study_id: "sr-1".to_owned(),
+        doi: Some("10.1000/sr1".to_owned()),
+        publication_year: Some(2022),
+        outcome_id: "prevalence".to_owned(),
+        point_estimate: Some(14.2),
+        ci_lower: Some(12.1),
+        ci_upper: Some(16.5),
+        standard_error: Some(1.1),
+        sample_size: Some(420),
+        caution_flag: false,
+        source_sha256: corpus.input_sha256.clone(),
+        sourceright_status: "verified_exact".to_owned(),
+    }];
+    assert!(matches!(
+        write_meta_analysis_evidence_parquet(
+            &mrows,
+            "2025-01-01T00:00:00Z",
+            &corpus.input_sha256,
+            tmp.path(),
+            ExportApproval::Denied,
+        ),
+        Err(ExportError::Denied)
+    ));
+    let mm = write_meta_analysis_evidence_parquet(
+        &mrows,
+        "2025-01-01T00:00:00Z",
+        &corpus.input_sha256,
+        tmp.path(),
+        ExportApproval::Allowed,
+    )
+    .expect("meta parquet");
+    assert_eq!(mm.contract_id, META_ANALYSIS_EVIDENCE_CONTRACT);
+    assert_eq!(mm.row_count, 1);
+    let mbytes = std::fs::read(tmp.path().join(&mm.parquet_path)).expect("read meta");
+    assert_eq!(hex::encode(Sha256::digest(&mbytes)), mm.parquet_sha256);
 }
