@@ -22,7 +22,7 @@ fn full_pipeline_exports_verified_bundle_and_compiles_typst() {
     let raw = br#"[
         {
             "id": "p1",
-            "title": "Rural Telehealth Equity",
+            "title": "Rural Telehealth Equity <script>alert(1)</script>",
             "type": "article-journal",
             "language": "en",
             "container-title": "Aust J Rural Health",
@@ -121,6 +121,7 @@ fn full_pipeline_exports_verified_bundle_and_compiles_typst() {
     let html = fs::read_to_string(dest.join("report.html")).expect("html");
     assert!(html.contains("default-src 'none'"));
     assert!(html.contains("<svg"));
+    assert!(!html.contains("<script>alert(1)</script>"));
 
     let rocrate: serde_json::Value =
         serde_json::from_slice(&fs::read(dest.join("ro-crate-metadata.json")).expect("rocrate"))
