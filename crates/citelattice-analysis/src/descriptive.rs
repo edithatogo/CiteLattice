@@ -443,31 +443,32 @@ pub struct AuthorYearProductionRow {
 #[must_use]
 #[allow(clippy::cast_precision_loss)]
 pub fn compute_country_collaboration(records: &[CorpusRecord]) -> Vec<CountryCollaborationRow> {
-    let mut map = BTreeMap::<String, (u64, u64)>::new();
+    let mut map = BTreeMap::<String, (String, u64, u64)>::new();
     for r in records {
         let mut distinct = BTreeSet::new();
-        let mut lead: Option<String> = None;
+        let mut lead: Option<(String, String)> = None;
         for c in &r.countries {
             let trimmed = c.trim();
             if !trimmed.is_empty() {
+                let norm = trimmed.to_ascii_lowercase();
                 if lead.is_none() {
-                    lead = Some(trimmed.to_owned());
+                    lead = Some((norm.clone(), trimmed.to_owned()));
                 }
-                distinct.insert(trimmed.to_ascii_lowercase());
+                distinct.insert(norm);
             }
         }
-        if let Some(country) = lead {
-            let entry = map.entry(country).or_insert((0, 0));
+        if let Some((norm, display)) = lead {
+            let entry = map.entry(norm).or_insert_with(|| (display, 0, 0));
             if distinct.len() >= 2 {
-                entry.1 += 1;
+                entry.2 += 1;
             } else {
-                entry.0 += 1;
+                entry.1 += 1;
             }
         }
     }
     let mut rows: Vec<CountryCollaborationRow> = map
-        .into_iter()
-        .map(|(country, (scp, mcp))| {
+        .into_values()
+        .map(|(country, scp, mcp)| {
             let articles = scp + mcp;
             CountryCollaborationRow {
                 country,

@@ -50,7 +50,8 @@ fn sample_records() -> Vec<CorpusRecord> {
 
 #[test]
 fn computes_scp_mcp_and_author_production_over_time() {
-    let recs = sample_records();
+    let mut recs = sample_records();
+    recs[2].countries = vec![" australia ".to_owned()];
     let cc = compute_country_collaboration(&recs);
     assert_eq!(cc.len(), 1);
     assert_eq!(cc[0].country, "Australia");
