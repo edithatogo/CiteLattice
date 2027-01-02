@@ -41,6 +41,8 @@ def _synthetic_csl(n: int) -> bytes:
 
 
 def _benchmark_release_pipeline(binary: Path, size: int, runs: int) -> dict[str, Any]:
+    if runs < 1:
+        raise ValueError("runs must be >= 1")
     payload = _synthetic_csl(size)
     workload_sha = hashlib.sha256(payload).hexdigest()
     timings_ms: list[float] = []
@@ -68,6 +70,8 @@ def _benchmark_release_pipeline(binary: Path, size: int, runs: int) -> dict[str,
             if r > 0:
                 timings_ms.append(round(dt_ms, 2))
     timings_ms.sort()
+    if not timings_ms:
+        raise RuntimeError("No timing samples collected; runs must be >= 1.")
     mid = len(timings_ms) // 2
     return {
         "workload": f"synthetic_csl_{size}",
@@ -106,7 +110,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", type=int, default=1000)
     parser.add_argument("--runs", type=int, default=3)
-    parser.add_argument("--output", type=Path, default=Path("/tmp/citelattice-profile.json"))
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path(tempfile.gettempdir()) / "citelattice-profile.json",
+    )
     parser.add_argument(
         "--scalene",
         action="store_true",

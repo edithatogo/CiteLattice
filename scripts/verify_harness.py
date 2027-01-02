@@ -12,6 +12,7 @@ import json
 import platform
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -90,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--receipt",
         type=Path,
-        default=Path("/tmp/citelattice-verification-receipt.json"),
+        default=Path(tempfile.gettempdir()) / "citelattice-verification-receipt.json",
         help="Destination path for JSON receipt (outside Git tree by default).",
     )
     parser.add_argument(
